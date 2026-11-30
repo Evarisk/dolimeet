@@ -102,6 +102,7 @@ FormationServiceMainCategory        = Catégorie principale des services de form
 FormationVariousServiceMainCategory = Catégorie principale des services divers de formation
 TrainingSessionTemplates            = Modèles de sessions de formation
 TrainingSessionDurations            = Durée de la formation
+TrainingSessionTimeSlots            = Plages horaires de la formation
 MorningStartHour                    = Heure de début de matinée
 MorningEndHour                      = Heure de fin de matinée
 AfternoonStartHour                  = Heure de début d'après-midi
