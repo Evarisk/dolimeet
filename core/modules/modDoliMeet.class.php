@@ -370,9 +370,11 @@ class modDoliMeet extends DolibarrModules
 
         // Cronjobs (List of cron jobs entries to add when module is enabled).
         // unit_frequency must be 60 for minute, 3600 for hour, 86400 for day, 604800 for week.
+        // Labels are translation keys ("Key:langfile", translated on display): the core finds a job by its label, a
+        // translated one added a copy of the job at each activation in another language (Saturne#2006)
         $this->cronjobs = [
             0 => [
-                'label'         => $langs->transnoentities('SurveyReminderCronLabel'),
+                'label'         => 'SurveyReminderCronLabel:dolimeet@dolimeet',
                 'jobtype'       => 'method',
                 'class'         => '/dolimeet/class/dolimeetsurveyreminder.class.php',
                 'objectname'    => 'DoliMeetSurveyReminder',
@@ -805,6 +807,18 @@ class modDoliMeet extends DolibarrModules
 
         // insert_cronjobs() keeps an existing job as it is: the survey reminder would keep the /custom/ path it was first declared with
         $sql[] = 'UPDATE ' . MAIN_DB_PREFIX . "cronjob SET classesname = '/dolimeet/class/dolimeetsurveyreminder.class.php' WHERE classesname = '/custom/dolimeet/class/dolimeetsurveyreminder.class.php'";
+
+        // Jobs stored under a translated label take their key and lose their copies, before insert_cronjobs() looks for
+        // them. A Saturne without the helper keeps the translated labels: the key would add a copy of each job
+        if (function_exists('saturne_migrate_cronjob_labels')) {
+            if (saturne_migrate_cronjob_labels($this) < 0) {
+                return -1;
+            }
+        } else {
+            foreach ($this->cronjobs as $key => $cronjob) {
+                $this->cronjobs[$key]['label'] = $langs->transnoentities(preg_replace('/:.*$/', '', $cronjob['label']));
+            }
+        }
 
         $result = $this->_init($sql, $options);
 
