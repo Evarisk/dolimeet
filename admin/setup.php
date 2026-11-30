@@ -250,8 +250,8 @@ if (getDolGlobalInt('DOLIMEET_TRAININGSESSION_MENU_ENABLED')) {
     print $showSelectedLink('/projet/card.php?id=', $templatesProjectId, $langs->transnoentities('ShowProject'));
     print '</td></tr>';
 
-    // Training session durations
-    print '<tr class="oddeven"><td>' . $langs->transnoentities('TrainingSessionDurations') . '</td><td>';
+    // Training session time slots, morning and afternoon
+    print '<tr class="oddeven"><td>' . $langs->transnoentities('TrainingSessionTimeSlots') . '</td><td>';
     print $langs->transnoentities('MorningStartHour') . '<input type="time" class="marginleftonly" name="morning_start_hour" value="' . getDolGlobalString('DOLIMEET_TRAININGSESSION_MORNING_START_HOUR') . '" /><br>';
     print $langs->transnoentities('MorningEndHour') . '<input type="time" class="marginleftonly" name="morning_end_hour" value="' . getDolGlobalString('DOLIMEET_TRAININGSESSION_MORNING_END_HOUR') . '" /><br>';
     print $langs->transnoentities('AfternoonStartHour') . '<input type="time" class="marginleftonly" name="afternoon_start_hour" value="' . getDolGlobalString('DOLIMEET_TRAININGSESSION_AFTERNOON_START_HOUR') . '" /><br>';
