@@ -2051,51 +2051,60 @@ class ActionsDolimeet
         global $conf, $langs, $moduleName;
 
         if (strpos($parameters['context'], 'dolimeetindex') !== false) {
-            $error          = 0;
-            $formationConfs = [
-                'integer' => [
-                    'DOLIMEET_SERVICE_TRAINING_CONTRACT',
-                    'DOLIMEET_SERVICE_WELCOME_BOOKLET',
-                    'DOLIMEET_SERVICE_RULES_OF_PROCEDURE',
-                    'DOLIMEET_FORMATION_MAIN_CATEGORY',
-                    'DOLIMEET_FORMATION_VARIOUS_MAIN_CATEGORY',
-                    'DOLIMEET_TRAININGSESSION_TEMPLATES_PROJECT',
-                    'DOLIMEET_DEFAULT_PUBLIC_INTERFACE_USER'
-                ],
-                'chaine' => [
-                    'DOLIMEET_TRAININGSESSION_MORNING_START_HOUR',
-                    'DOLIMEET_TRAININGSESSION_MORNING_END_HOUR',
-                    'DOLIMEET_TRAININGSESSION_AFTERNOON_START_HOUR',
-                    'DOLIMEET_TRAININGSESSION_AFTERNOON_END_HOUR',
-                    'DOLIMEET_TRAININGSESSION_LOCATION'
-                ]
+            // Settings the module needs, one item per setting of the configuration pages (the four time slots are one),
+            // with the page to fill it in and its constants (integer: a row ID, chaine: a text)
+            $requiredSettings = [
+                'TrainingContract'                    => ['setup', ['DOLIMEET_SERVICE_TRAINING_CONTRACT' => 'integer']],
+                'WelcomeBooklet'                      => ['setup', ['DOLIMEET_SERVICE_WELCOME_BOOKLET' => 'integer']],
+                'RulesOfProcedure'                    => ['setup', ['DOLIMEET_SERVICE_RULES_OF_PROCEDURE' => 'integer']],
+                'FormationServiceMainCategory'        => ['setup', ['DOLIMEET_FORMATION_MAIN_CATEGORY' => 'integer']],
+                'FormationVariousServiceMainCategory' => ['setup', ['DOLIMEET_FORMATION_VARIOUS_MAIN_CATEGORY' => 'integer']],
+                'TrainingSessionTemplates'            => ['setup', ['DOLIMEET_TRAININGSESSION_TEMPLATES_PROJECT' => 'integer']],
+                'TrainingSessionTimeSlots'            => ['setup', [
+                    'DOLIMEET_TRAININGSESSION_MORNING_START_HOUR'   => 'chaine',
+                    'DOLIMEET_TRAININGSESSION_MORNING_END_HOUR'     => 'chaine',
+                    'DOLIMEET_TRAININGSESSION_AFTERNOON_START_HOUR' => 'chaine',
+                    'DOLIMEET_TRAININGSESSION_AFTERNOON_END_HOUR'   => 'chaine'
+                ]],
+                'TrainingSessionLocation'             => ['setup', ['DOLIMEET_TRAININGSESSION_LOCATION' => 'chaine']],
+                'PublicInterfaceUser'                 => ['publicinterface', ['DOLIMEET_DEFAULT_PUBLIC_INTERFACE_USER' => 'integer']]
             ];
-            foreach ($formationConfs as $confType => $formationConfsByType) {
-                foreach ($formationConfsByType as $formationConf) {
+            $settingsPages = [
+                'setup'           => ['url' => 'admin/setup.php', 'label' => 'MissingSettingConfig'],
+                'publicinterface' => ['url' => '../saturne/admin/publicinterface.php?module_name=' . $moduleName, 'label' => 'MissingPublicInterfaceConfig']
+            ];
 
-                    $confValue = dolibarr_get_const($this->db, $formationConf, $conf->entity);
-                    switch ($confType) {
-                        case 'integer':
-                            if ((int)$confValue <= 0) {
-                                $error++;
-                            }
-                            break;
-                        case 'chaine':
-                            if (dol_strlen($confValue) <= 0) {
-                                $error++;
-                            }
-                            break;
+            // Missing settings, by page
+            $missingSettings = [];
+            foreach ($requiredSettings as $settingLabel => [$settingPage, $settingConstants]) {
+                foreach ($settingConstants as $constName => $constType) {
+                    $constValue = dolibarr_get_const($this->db, $constName, $conf->entity);
+                    if ($constType == 'integer' ? (int) $constValue <= 0 : dol_strlen($constValue) <= 0) {
+                        $missingSettings[$settingPage][] = $langs->transnoentities($settingLabel);
+                        break;
                     }
                 }
             }
+            $error = array_sum(array_map('count', $missingSettings));
 
             if ($error > 0) {
+                // How far the configuration is (#781): settings done out of the total, then what is missing on each page
+                $nbSettings     = count($requiredSettings);
+                $nbDoneSettings = $nbSettings - $error;
+                $donePercent    = (int) round($nbDoneSettings * 100 / $nbSettings);
+
                 $out  = '<div class="wpeo-notice notice-error">';
                 $out .= '<div class="notice-content">';
                 $out .= '<div class="notice-title"><strong>' . $langs->trans('MissingConfigData') . '</strong></div>';
                 $out .= '<div class="notice-subtitle"><strong>' . $langs->trans('HowToSetupMissingConfigData') . '</strong><br>';
-                $out .= '<a href="admin/setup.php">' . $langs->trans('MissingSettingConfig') . '</a><br>';
-                $out .= '<a href="../saturne/admin/publicinterface.php?module_name=' . $moduleName . '">' . $langs->trans('MissingPublicInterfaceConfig') . '</a>';
+                $out .= '<div class="dolimeet-config-progress" title="' . $donePercent . ' %">' . $langs->trans('ConfigurationProgress', $nbDoneSettings, $nbSettings);
+                $out .= '<div style="max-width: 320px; height: 8px; margin: 4px 0 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.1);">';
+                $out .= '<div style="width: ' . $donePercent . '%; height: 100%; border-radius: 4px; background: #2a9d4b;"></div>';
+                $out .= '</div></div>';
+                foreach ($missingSettings as $settingPage => $settingLabels) {
+                    $out .= '<a href="' . $settingsPages[$settingPage]['url'] . '">' . $langs->trans($settingsPages[$settingPage]['label']) . '</a>';
+                    $out .= ' : ' . dol_escape_htmltag(implode(', ', $settingLabels)) . '<br>';
+                }
                 $out .= '<div class="notice-subtitle"><em>' . $langs->trans('InitializationWarningConfig') . '</em></div>';
                 $out .= '</div>';
                 $out .= '</div>';
