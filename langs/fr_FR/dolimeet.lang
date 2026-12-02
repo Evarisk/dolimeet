@@ -583,6 +583,7 @@ TrainingLegalNotice                 = Sans préjudice des délais imposés par l
 SurveyReminderCronLabel              = Relance des questionnaires de satisfaction non répondus
 SurveyReminderCronComment            = Renvoie le lien du questionnaire aux participants qui n'y ont pas encore répondu, tous les DOLIMEET_SATISFACTION_SURVEY_REMINDER_DELAY jours et au plus DOLIMEET_SATISFACTION_SURVEY_REMINDER_MAX fois
 SurveyReminderDigiQualiRequired      = DigiQuali 1.11.0 ou supérieur est nécessaire pour relancer les questionnaires
+DigiQualiForSatisfactionSurveys      = Pour la gestion automatisée des enquêtes de satisfaction (questionnaires envoyés aux participants des sessions de formation, relances, réponses), vous pouvez installer le module DigiQuali, en version 1.11.0 ou supérieure : %s.
 SurveyReminderNoSheetConfigured      = Aucun modèle de questionnaire de satisfaction n'est configuré, il n'y a rien à relancer
 SurveyReminderNothingToSend          = Aucun questionnaire à relancer
 SurveyReminderResult                 = %d relance(s) envoyée(s), %d ignorée(s)
