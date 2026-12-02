@@ -111,6 +111,7 @@ ExampleFormationServiceNeedsCategory = Choisissez d'abord la catégorie principa
 TrainingSessionTemplates            = Modèles de sessions de formation
 TrainingSessionDurations            = Durée de la formation
 TrainingSessionTimeSlots            = Plages horaires de la formation
+ConfigurationProgress               = %s réglages sur %s faits
 MorningStartHour                    = Heure de début de matinée
 MorningEndHour                      = Heure de fin de matinée
 AfternoonStartHour                  = Heure de début d'après-midi
