@@ -148,6 +148,12 @@ print load_fiche_titre($title, $linkBack, 'title_setup');
 $head = dolimeet_admin_prepare_head();
 print dol_get_fiche_head($head, 'settings', $title, -1, 'dolimeet_color@dolimeet');
 
+// DigiQuali sends and reminds the satisfaction surveys of the training sessions: without it, say where to get it
+if (!isModEnabled('digiquali') || version_compare(getDolGlobalString('DIGIQUALI_VERSION'), '1.11.0', '<')) {
+    $modulesLink = '<a href="' . DOL_URL_ROOT . '/admin/modules.php?search_keyword=digiquali">' . $langs->trans('Modules') . '</a>';
+    print '<div class="info">' . $langs->trans('DigiQualiForSatisfactionSurveys', $modulesLink) . '</div>';
+}
+
 print load_fiche_titre($langs->trans('SessionTypes'), '', '');
 
 print '<table class="noborder centpercent">';

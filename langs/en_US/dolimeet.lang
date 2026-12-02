@@ -239,6 +239,7 @@ DefineSessionTrainerResponsible   = You must define the session training respons
 SurveyReminderCronLabel               = Reminder of the unanswered satisfaction surveys
 SurveyReminderCronComment             = Sends the survey link again to the attendants who did not answer it yet, every DOLIMEET_SATISFACTION_SURVEY_REMINDER_DELAY days and at most DOLIMEET_SATISFACTION_SURVEY_REMINDER_MAX times
 SurveyReminderDigiQualiRequired       = DigiQuali 1.11.0 or higher is required to remind the surveys
+DigiQualiForSatisfactionSurveys       = For an automated management of the satisfaction surveys (surveys sent to the attendants of the training sessions, reminders, answers), you can install the DigiQuali module, version 1.11.0 or higher: %s.
 SurveyReminderNoSheetConfigured       = No satisfaction survey sheet is configured, there is nothing to remind
 SurveyReminderNothingToSend           = No survey to remind
 SurveyReminderResult                  = %d reminder(s) sent, %d skipped
