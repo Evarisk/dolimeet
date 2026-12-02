@@ -57,6 +57,9 @@ $extraFields  = new ExtraFields($db);
 
 $formationServices = get_formation_service();
 
+// Ref of the example training service, created on demand from the Formation section (#784)
+$exampleServiceRef = 'FOR_EXEMPLE';
+
 // Security check - Protection if external user
 $permissionToRead = $user->rights->dolimeet->adminpage->read;
 saturne_check_access($permissionToRead);
@@ -126,6 +129,44 @@ if ($action == 'update_formation_datas') {
     }
 
     setEventMessage('SavedConfig');
+    header('Location: ' . $_SERVER['PHP_SELF'] . '#formation');
+    exit;
+}
+
+// A first training service to start from (#784): its description lists what a training programme has to state, it is
+// tagged with the main category of the trainings. Created on demand only, never at the activation of the module
+if ($action == 'create_example_formation_service' && $user->hasRight('service', 'creer')) {
+    require_once DOL_DOCUMENT_ROOT . '/product/class/product.class.php';
+
+    $exampleService = new Product($db);
+    if ($exampleService->fetch(0, $exampleServiceRef) > 0) {
+        setEventMessages($langs->trans('ExampleFormationServiceExists'), [], 'warnings');
+    } elseif (getDolGlobalInt('DOLIMEET_FORMATION_MAIN_CATEGORY') <= 0) {
+        setEventMessages($langs->trans('ExampleFormationServiceNeedsCategory'), [], 'errors');
+    } else {
+        $exampleService->ref            = $exampleServiceRef;
+        $exampleService->label          = $langs->transnoentities('ExampleFormationServiceLabel');
+        $exampleService->description    = $langs->transnoentitiesnoconv('ExampleFormationServiceDescription');
+        $exampleService->type           = Product::TYPE_SERVICE;
+        $exampleService->status         = 1;
+        $exampleService->status_buy     = 0;
+        $exampleService->duration_value = 7;
+        $exampleService->duration_unit  = 'h';
+
+        $db->begin();
+        $result = $exampleService->create($user);
+        if ($result > 0) {
+            $result = $exampleService->setCategories([getDolGlobalInt('DOLIMEET_FORMATION_MAIN_CATEGORY')]);
+        }
+        if ($result > 0) {
+            $db->commit();
+            setEventMessages($langs->trans('ExampleFormationServiceCreated', $exampleService->getNomUrl(1)), []);
+        } else {
+            $db->rollback();
+            setEventMessages($exampleService->error, $exampleService->errors, 'errors');
+        }
+    }
+
     header('Location: ' . $_SERVER['PHP_SELF'] . '#formation');
     exit;
 }
@@ -279,6 +320,27 @@ if (getDolGlobalInt('DOLIMEET_TRAININGSESSION_MENU_ENABLED')) {
 
     print '</table>';
     print '<div class="tabsAction"><input type="submit" class="butAction" name="save" value="' . $langs->trans('Save') . '"></div>';
+    print '</form>';
+
+    // Example training service (#784): its own form, the one above saves the settings
+    require_once DOL_DOCUMENT_ROOT . '/product/class/product.class.php';
+    $exampleService = new Product($db);
+    print '<form method="POST" action="' . $_SERVER['PHP_SELF'] . '">';
+    print '<input type="hidden" name="token" value="' . newToken() . '">';
+    print '<input type="hidden" name="action" value="create_example_formation_service">';
+    print '<table class="noborder centpercent">';
+    print '<tr class="oddeven"><td class="titlefield">' . $form->textwithpicto($langs->transnoentities('ExampleFormationService'), $langs->transnoentities('ExampleFormationServiceHelp')) . '</td><td>';
+    if ($exampleService->fetch(0, $exampleServiceRef) > 0) {
+        print $exampleService->getNomUrl(1) . ' - ' . dol_escape_htmltag($exampleService->label);
+    } elseif (!$user->hasRight('service', 'creer')) {
+        print '<span class="butActionRefused classfortooltip" title="' . dol_escape_htmltag($langs->transnoentities('NotEnoughPermissions')) . '">' . $langs->trans('CreateExampleFormationService') . '</span>';
+    } elseif (getDolGlobalInt('DOLIMEET_FORMATION_MAIN_CATEGORY') <= 0) {
+        print '<span class="butActionRefused classfortooltip" title="' . dol_escape_htmltag($langs->transnoentities('ExampleFormationServiceNeedsCategory')) . '">' . $langs->trans('CreateExampleFormationService') . '</span>';
+    } else {
+        print '<input type="submit" class="butAction" value="' . dol_escape_htmltag($langs->trans('CreateExampleFormationService')) . '">';
+    }
+    print '</td></tr>';
+    print '</table>';
     print '</form>';
 
     print load_fiche_titre($langs->trans('TrainingSessions'), '', '');
