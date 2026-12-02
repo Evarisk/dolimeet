@@ -272,6 +272,29 @@ if ($action == 'create') {
 
         $timeToSecond = convertTime2Seconds($_POST['date_endhour'], $_POST['date_endmin']) - convertTime2Seconds($_POST['date_starthour'], $_POST['date_startmin']);
         $_POST['duration'] = $timeToSecond;
+
+        // Template of a service : the position is the next one of the service, the label follows the naming chart
+        // {Service} - J{position} - {Morning|Afternoon} (#787). Both stay editable, session.js keeps the label in step
+        // with the position and the start hour as long as it was not typed
+        if ($object->element == 'trainingsession' && GETPOST('element_type') == 'service' && GETPOSTINT('fk_element') > 0) {
+            require_once DOL_DOCUMENT_ROOT . '/product/class/product.class.php';
+
+            $templateService = new Product($db);
+            if ($templateService->fetch(GETPOSTINT('fk_element')) > 0) {
+                if (!GETPOSTISSET('position')) {
+                    $_POST['position'] = trainingsession_next_template_position((int) $templateService->id);
+                }
+                if (!GETPOSTISSET('label')) {
+                    $_POST['label'] = trainingsession_template_label($templateService->label, (int) $_POST['position'], (int) $_POST['date_starthour'], (int) $_POST['date_startmin']);
+                }
+                $templateNaming = [
+                    'service'         => $templateService->label,
+                    'afternoon'       => getDolGlobalString('DOLIMEET_TRAININGSESSION_AFTERNOON_START_HOUR', '14:00'),
+                    'morning-label'   => $langs->transnoentities('Morning'),
+                    'afternoon-label' => $langs->transnoentities('Afternoon'),
+                ];
+            }
+        }
     } else {
         $_POST['date_starthour'] = $now['hours'];
         $_POST['date_startmin']  = $now['minutes'];
@@ -341,6 +364,15 @@ if ($action == 'create') {
     require_once DOL_DOCUMENT_ROOT . '/core/tpl/extrafields_add.tpl.php';
 
     print '</table>';
+
+    // Naming chart of a template of a service, read by session.js to keep the label in step (#787)
+    if (!empty($templateNaming)) {
+        print '<span id="dolimeet-template-naming" class="hidden"';
+        foreach ($templateNaming as $namingKey => $namingValue) {
+            print ' data-' . $namingKey . '="' . dol_escape_htmltag($namingValue) . '"';
+        }
+        print '></span>';
+    }
 
     print dol_get_fiche_end();
 
