@@ -337,10 +337,10 @@ class ActionsDolimeet
             $this->resprints .= '<option value="downloadpdf" data-html="' . dol_escape_htmltag($label) . '">' . $label . '</option>';
         }
 
-        // Signature emails of the attendants who have not signed (#817): on the lists of one session type, with a Saturne
-        // sending them (saturne_send_signature_email())
-        // Same right as the other mass actions of the list: writing the sessions of its type
-        if (preg_match('/\b(trainingsession|meeting|audit)list\b/', $parameters['context'], $listType) && function_exists('saturne_send_signature_email') && $user->hasRight('dolimeet', $listType[1], 'write')) {
+        // Signature emails of the attendants who have not signed (#817), on the lists of one session type, sent by
+        // saturne_send_signature_email() (need_saturne_version follows the Saturne release that has it). Same right as the
+        // other mass actions of the list: writing the sessions of its type
+        if (preg_match('/\b(trainingsession|meeting|audit)list\b/', $parameters['context'], $listType) && $user->hasRight('dolimeet', $listType[1], 'write')) {
             $label = '<span class="fas fa-paper-plane paddingrightonly"></span>' . $langs->trans('SendSignatureEmails');
 
             $this->resprints .= '<option value="presendsignatureemails" data-html="' . dol_escape_htmltag($label) . '">' . $label . '</option>';
