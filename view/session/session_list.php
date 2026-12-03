@@ -360,7 +360,8 @@ if (empty($resHook)) {
 
     // Signature emails mass action (#817), offered by ActionsDolimeet::addMoreMassActions() and confirmed through
     // ActionsDolimeet::doPreMassActions(): each attendant who has not signed gets its own signature email
-    if ($action == 'sendsignatureemails' && $confirm == 'yes' && $permissiontoadd && !empty($toselect) && in_array($object->element, ['trainingsession', 'meeting', 'audit']) && function_exists('saturne_send_signature_email')) {
+    // The confirmation is read from the request: $confirm is filled by saturne_load_list_parameters(), out of PHPStan's sight
+    if ($action == 'sendsignatureemails' && GETPOST('confirm', 'alpha') == 'yes' && $permissiontoadd && !empty($toselect) && in_array($object->element, ['trainingsession', 'meeting', 'audit']) && function_exists('saturne_send_signature_email')) {
         require_once __DIR__ . '/../../lib/dolimeet_function.lib.php';
 
         $sendResult = dolimeet_send_signature_emails($toselect, $object->element);
