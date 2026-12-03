@@ -187,7 +187,7 @@ print load_fiche_titre($title, $linkBack, 'title_setup');
 
 // Configuration header
 $head = dolimeet_admin_prepare_head();
-print dol_get_fiche_head($head, 'settings', $title, -1, 'dolimeet_color@dolimeet');
+print saturne_get_tabs_head($head, 'settings', $title, 'dolimeet_color@dolimeet');
 
 // DigiQuali sends and reminds the satisfaction surveys of the training sessions: without it, say where to get it
 if (!isModEnabled('digiquali') || version_compare(getDolGlobalString('DIGIQUALI_VERSION'), '1.11.0', '<')) {

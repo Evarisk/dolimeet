@@ -26,6 +26,9 @@ DoliMeetDescriptionLong = Suivi des réunions, sessions de formation, audit
 # Config page - Page d'administration
 #
 
+# Tab groups - Groupes d'onglets
+TabGroupSessions = Sessions
+
 # Public interface - Interface publique
 ContactPublicInterfaceEnabled             = Activer l'interface publique d'ajout de contact au contrat
 ContactPublicInterfaceEnabledDescription  = Permet aux contacts externes d'être ajoutés aux contrats via une interface publique sécurisée
