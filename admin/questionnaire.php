@@ -112,7 +112,7 @@ print load_fiche_titre($title, $linkBack, 'title_setup');
 
 // Configuration header
 $head = dolimeet_admin_prepare_head();
-print dol_get_fiche_head($head, 'questionnaire', $title, -1, 'dolimeet_color@dolimeet');
+print saturne_get_tabs_head($head, 'questionnaire', $title, 'dolimeet_color@dolimeet');
 
 if (!isModEnabled('digiquali') || version_compare(getDolGlobalString('DIGIQUALI_VERSION'), '1.11.0', '<')) {
     print '<div class="warning">' . $langs->trans('SurveyReminderDigiQualiRequired') . '</div>';

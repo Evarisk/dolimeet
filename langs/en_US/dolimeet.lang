@@ -28,6 +28,9 @@ DoliMeetDescriptionLong = Follow-up of meetings, training sessions, audits
 # Config page
 #
 
+# Tab groups
+TabGroupSessions = Sessions
+
 # Setup
 SatisfactionSurvey                          = Satisfaction survey
 BillingSatisfactionSurvey                   = Billing satisfaction survey

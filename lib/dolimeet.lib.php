@@ -86,5 +86,13 @@ function dolimeet_admin_prepare_head(): array
 
     complete_head_from_modules($conf, $langs, null, $head, $h, 'dolimeet@dolimeet', 'remove');
 
-    return $head;
+    // One tab per group (#1069); the settings, public interface, documents and about tabs go in the group that Saturne
+    // gives every module
+    return saturne_admin_head_set_groups($head, [
+        'sessions' => [
+            'label' => $langs->trans('TabGroupSessions'),
+            'picto' => 'fas fa-calendar-alt',
+            'tabs'  => array_keys($sessionObjectTypes),
+        ],
+    ]);
 }
