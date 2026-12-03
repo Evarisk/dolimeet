@@ -212,6 +212,12 @@ NoCertificateBecauseAbsent            = Aucun certificat n'a été généré pou
 ErrorMissingTrainingSessionProjectInfo = Attention : information du projet de formation manquante
 DownloadPDFs                          = Télécharger les PDF
 NoPDFForSelectedTrainingsessions      = Aucun PDF n'a été généré pour les sessions de formation sélectionnées.
+SendSignatureEmails                   = Envoyer les mails de signature
+ConfirmSendSignatureEmails            = Envoyer son mail de signature à chaque participant qui n'a pas encore signé, dans les %s sessions sélectionnées ? Seules les sessions validées, hors modèles, sont concernées ; les absents ne reçoivent rien.
+SignatureEmailsSent                   = %s mail(s) de signature envoyé(s)
+SignatureEmailsNothingToSend          = Aucun mail de signature à envoyer : les participants des sessions sélectionnées ont signé ou sont absents
+SignatureEmailsSessionsSkipped        = %s session(s) ignorée(s) : seules les sessions validées, hors modèles, se signent
+SignatureEmailsNoEmail                = Sans adresse e-mail, rien n'a été envoyé à : %s
 ODTDocumentsNotConvertedToPDF         = %s document(s) ODT n'ont pas pu être convertis en PDF et manquent dans le ZIP. Vérifiez la configuration de la conversion ODT vers PDF (LibreOffice).
 SessionsWithoutAttendantsNotValidated = Non validé(s) faute d'au moins un participant pour chaque rôle : %s
 

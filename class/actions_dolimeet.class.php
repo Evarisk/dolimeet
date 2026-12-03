@@ -326,13 +326,46 @@ class ActionsDolimeet
      */
     public function addMoreMassActions(array $parameters): int
     {
-        global $langs;
+        global $langs, $user;
 
-        // The mass action itself is handled by view/session/session_list.php
+        $this->resprints = '';
+
+        // The mass actions themselves are handled by view/session/session_list.php
         if (strpos($parameters['context'], 'trainingsessionlist') !== false) {
             $label = '<span class="fas fa-file-download paddingrightonly"></span>' . $langs->trans('DownloadPDFs');
 
-            $this->resprints = '<option value="downloadpdf" data-html="' . dol_escape_htmltag($label) . '">' . $label . '</option>';
+            $this->resprints .= '<option value="downloadpdf" data-html="' . dol_escape_htmltag($label) . '">' . $label . '</option>';
+        }
+
+        // Signature emails of the attendants who have not signed (#817), on the lists of one session type, sent by
+        // saturne_send_signature_email() (need_saturne_version follows the Saturne release that has it). Same right as the
+        // other mass actions of the list: writing the sessions of its type
+        if (preg_match('/\b(trainingsession|meeting|audit)list\b/', $parameters['context'], $listType) && $user->hasRight('dolimeet', $listType[1], 'write')) {
+            $label = '<span class="fas fa-paper-plane paddingrightonly"></span>' . $langs->trans('SendSignatureEmails');
+
+            $this->resprints .= '<option value="presendsignatureemails" data-html="' . dol_escape_htmltag($label) . '">' . $label . '</option>';
+        }
+
+        return 0; // or return 1 to replace standard code
+    }
+
+    /**
+     * Overloading the doPreMassActions function : confirmation of the mass actions of DoliMeet, inside the list form so
+     * that the selection is posted with it
+     *
+     * @param  array $parameters Hook metadata (context, etc...)
+     * @return int               0 < on error, 0 on success, 1 to replace standard code
+     */
+    public function doPreMassActions(array $parameters): int
+    {
+        global $form, $langs;
+
+        $this->resprints = '';
+
+        if (GETPOST('massaction', 'alpha') == 'presendsignatureemails' && preg_match('/\b(trainingsession|meeting|audit)list\b/', $parameters['context'])) {
+            $nbSelected = count(GETPOST('toselect', 'array'));
+
+            $this->resprints = $form->formconfirm($_SERVER['PHP_SELF'], $langs->trans('SendSignatureEmails'), $langs->trans('ConfirmSendSignatureEmails', $nbSelected), 'sendsignatureemails', null, '', 0, 200, 500, 1);
         }
 
         return 0; // or return 1 to replace standard code

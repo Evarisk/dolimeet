@@ -134,6 +134,12 @@ TrainingSessionDurationErrorMatching  = <strong> Error: consistency of training 
 NoCertificateBecauseAbsent            = No certificate was generated for <b> %s %s </b> because it was absent from at least one session.
 DownloadPDFs                          = Download PDFs
 NoPDFForSelectedTrainingsessions      = No PDF has been generated for the selected training sessions.
+SendSignatureEmails                   = Send the signature emails
+ConfirmSendSignatureEmails            = Send its signature email to each attendant who has not signed yet, in the %s selected sessions? Only the validated sessions, templates aside, are concerned; the absent attendants get nothing.
+SignatureEmailsSent                   = %s signature email(s) sent
+SignatureEmailsNothingToSend          = No signature email to send: the attendants of the selected sessions have signed or are absent
+SignatureEmailsSessionsSkipped        = %s session(s) skipped: only the validated sessions, templates aside, are signed
+SignatureEmailsNoEmail                = Without an email address, nothing was sent to: %s
 ODTDocumentsNotConvertedToPDF         = %s ODT document(s) could not be converted to PDF and are missing from the ZIP. Check the ODT to PDF conversion setup (LibreOffice).
 SessionsWithoutAttendantsNotValidated = Not validated, each role needs at least one attendant: %s
 

@@ -409,3 +409,63 @@ function dolimeet_get_training_contract_from_propal($propalIds, int $contractId)
 
     return $obj ? (string) $obj->ref : '';
 }
+
+/**
+ * Send its signature email to each attendant of sessions who has not signed yet (mass action of the session lists, #817)
+ *
+ * As on the session card, only a validated session that is not a template is signed: the others are skipped. An
+ * attendant who already signed or is absent gets nothing. The sending is the one of the attendants page of Saturne.
+ *
+ * @param  int[]  $sessionIds IDs of the sessions
+ * @param  string $objectType Type of the sessions: trainingsession, meeting or audit
+ * @return array{sent: int, skippedSessions: int, noEmail: string[], errors: string[], noSetup: string} noSetup: the
+ *                                                                message, when the email setup stopped the sending
+ * @throws Exception
+ */
+function dolimeet_send_signature_emails(array $sessionIds, string $objectType): array
+{
+    global $db;
+
+    dol_include_once('/saturne/class/saturnesignature.class.php');
+    require_once __DIR__ . '/../class/' . $objectType . '.class.php';
+
+    // Document signed by the attendants, as on the session card
+    $documentTypes = ['meeting' => 'MeetingDocument', 'trainingsession' => 'AttendanceSheetDocument', 'audit' => 'AuditDocument'];
+    $sessionClass  = ucfirst($objectType);
+
+    $out = ['sent' => 0, 'skippedSessions' => 0, 'noEmail' => [], 'errors' => [], 'noSetup' => ''];
+    foreach ($sessionIds as $sessionId) {
+        $session = new $sessionClass($db);
+        if ($session->fetch((int) $sessionId) <= 0 || $session->status != $session::STATUS_VALIDATED || !empty($session->model)) {
+            $out['skippedSessions']++;
+            continue;
+        }
+
+        $signatory   = new SaturneSignature($db, 'dolimeet', $session->element);
+        $signatories = $signatory->fetchSignatories($session->id, $session->element);
+        if (!is_array($signatories)) {
+            continue;
+        }
+
+        foreach ($signatories as $sessionSignatory) {
+            if ($sessionSignatory->status == SaturneSignature::STATUS_SIGNED || $sessionSignatory->attendance == SaturneSignature::ATTENDANCE_ABSENT) {
+                continue;
+            }
+
+            $result = saturne_send_signature_email($sessionSignatory, $session, 'DoliMeet', $documentTypes[$objectType] ?? '');
+            if ($result['status'] == 'sent') {
+                $out['sent']++;
+            } elseif ($result['status'] == 'noemail') {
+                $out['noEmail'][] = $session->ref . ' : ' . strtoupper($sessionSignatory->lastname) . ' ' . $sessionSignatory->firstname;
+            } elseif ($result['status'] == 'nosetup') {
+                // The same for every attendant: no use going on
+                $out['noSetup'] = $result['message'];
+                return $out;
+            } else {
+                $out['errors'][] = $session->ref . ' : ' . $result['message'];
+            }
+        }
+    }
+
+    return $out;
+}
