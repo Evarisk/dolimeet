@@ -362,7 +362,7 @@ if (empty($resHook)) {
     // ActionsDolimeet::doPreMassActions(): each attendant who has not signed gets its own signature email
     // Confirmation and selection read from the request: $confirm and $toselect are filled by saturne_load_list_parameters(),
     // out of PHPStan's sight
-    $selectedSessionIds = GETPOST('toselect', 'array:int');
+    $selectedSessionIds = array_map('intval', GETPOST('toselect', 'array'));
     if ($action == 'sendsignatureemails' && GETPOST('confirm', 'alpha') == 'yes' && $permissiontoadd && !empty($selectedSessionIds) && in_array($object->element, ['trainingsession', 'meeting', 'audit'])) {
         require_once __DIR__ . '/../../lib/dolimeet_function.lib.php';
 
