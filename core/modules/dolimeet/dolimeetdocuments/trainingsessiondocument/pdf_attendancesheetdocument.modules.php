@@ -176,6 +176,7 @@ class pdf_attendancesheetdocument {
             return [$object];
         }
 
+        /** @var Trainingsession[] $sessions */
         $sessions = array_values($list);
         usort($sessions, function ($a, $b) {
             return $a->date_start <=> $b->date_start;
@@ -267,7 +268,7 @@ class pdf_attendancesheetdocument {
 
             $pdf->SetFont('helvetica', '', 9);
             $pdf->SetFillColor(240, 253, 250);
-            $pdf->Cell($fixed[0], $rowHeight, $index++, 1, 0, 'C', true);
+            $pdf->Cell($fixed[0], $rowHeight, (string) ($index++), 1, 0, 'C', true);
             $pdf->Cell($fixed[1], $rowHeight, dol_strtoupper($person['lastname']), 1, 0, 'C');
             $pdf->Cell($fixed[2], $rowHeight, dol_ucfirst($person['firstname']), 1, 0, 'C');
 

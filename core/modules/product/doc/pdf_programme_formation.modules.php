@@ -39,6 +39,7 @@ class pdf_programme_formation extends ModelePDFProduct
 
     /** @var string Main and accent colours, from the setup (DOLIMEET_PROGRAMME_COLOR_PRIMARY, _ACCENT) */
     private $navy   = self::NAVY_DEFAULT;
+    /** @var string */
     private $orange = self::ORANGE_DEFAULT;
 
     /** @var int Pages a programme should not go beyond */
@@ -140,6 +141,7 @@ class pdf_programme_formation extends ModelePDFProduct
         global $action;
         $hookmanager->executeHooks('beforePDFCreation', $parameters, $object, $action);
 
+        /** @var TCPDF $pdf */
         $pdf = pdf_getInstance($this->format);
         if (class_exists('TCPDF')) {
             $pdf->setPrintHeader(false);
@@ -271,8 +273,8 @@ class pdf_programme_formation extends ModelePDFProduct
         $this->keep($pdf, function (&$pdf) {
             $this->section($pdf, '6', 'Modalités');
             $evaluation = $this->field('prog_evaluation');
-            $threshold  = $this->fields['prog_validation_threshold'] ?? '';
-            if ($threshold !== '' && $threshold !== null) {
+            $threshold  = trim((string) ($this->fields['prog_validation_threshold'] ?? ''));
+            if ($threshold !== '') {
                 $evaluation .= '<br><b>Acquis validés à partir de ' . ((int) $threshold) . ' %</b>';
             } else {
                 $evaluation .= '<br>' . $this->alert('prog_validation_threshold');

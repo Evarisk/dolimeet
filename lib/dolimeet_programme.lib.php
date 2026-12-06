@@ -536,8 +536,8 @@ function dolimeet_programme_checks(Product $product, array $sessions): array
         $warnings[] = $langs->transnoentities('ProgErrorTrainees', $min, $max);
     }
 
-    $threshold = $fields['prog_validation_threshold'] ?? '';
-    if ($threshold !== '' && $threshold !== null && ((int) $threshold < 0 || (int) $threshold > 100)) {
+    $threshold = trim((string) ($fields['prog_validation_threshold'] ?? ''));
+    if ($threshold !== '' && ((int) $threshold < 0 || (int) $threshold > 100)) {
         $warnings[] = $langs->transnoentities('ProgErrorThreshold', $threshold);
     }
 
