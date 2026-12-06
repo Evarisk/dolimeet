@@ -340,6 +340,9 @@ if (getDolGlobalInt('DOLIMEET_TRAININGSESSION_MENU_ENABLED')) {
         print '<input type="submit" class="butAction" value="' . dol_escape_htmltag($langs->trans('CreateExampleFormationService')) . '">';
     }
     print '</td></tr>';
+    print '<tr class="oddeven"><td>' . $langs->transnoentities('ProgrammeFormationPDF') . '</td><td>';
+    print '<a class="butAction" href="' . dol_buildpath('/dolimeet/admin/programme_install.php', 1) . '">' . $langs->trans('ProgConfigureTypologyBtn') . '</a>';
+    print '</td></tr>';
     print '</table>';
     print '</form>';
 

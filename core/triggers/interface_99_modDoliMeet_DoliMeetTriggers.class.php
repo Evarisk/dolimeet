@@ -150,6 +150,16 @@ class InterfaceDoliMeetTriggers extends DolibarrTriggers
         }
 
         switch ($action) {
+            case 'PRODUCT_CREATE' :
+                // A new formation service is linked to the Formation typology schema and gets default programme fields (#1071)
+                $formationCategory = getDolGlobalInt('DOLIMEET_FORMATION_MAIN_CATEGORY');
+                $postedCategories  = GETPOST('categories', 'array');
+                if ((int) $object->type === 1 && (($formationCategory > 0 && in_array($formationCategory, array_map('intval', (array) $postedCategories), true)) || strpos((string) $object->ref, 'FOR_') === 0)) {
+                    require_once __DIR__ . '/../../lib/dolimeet_programme.lib.php';
+                    dolimeet_programme_prefill($object);
+                }
+                break;
+
             case 'TRAININGSESSION_CREATE' :
                 require_once DOL_DOCUMENT_ROOT . '/contrat/class/contrat.class.php';
 
