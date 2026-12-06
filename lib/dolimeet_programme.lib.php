@@ -92,7 +92,11 @@ function dolimeet_programme_install_schema(bool $updateExisting = false): int
 
     // Register the product PDF model idempotently
     require_once DOL_DOCUMENT_ROOT . '/core/lib/admin.lib.php';
-    addDocumentModel('programme_formation', 'product', 'ProgrammeFormationPDF');
+    $sqlCheck = 'SELECT rowid FROM ' . MAIN_DB_PREFIX . "document_model WHERE nom = 'programme_formation' AND type = 'product' AND entity = " . ((int) $conf->entity);
+    $resCheck = $db->query($sqlCheck);
+    if (!$resCheck || $db->num_rows($resCheck) === 0) {
+        addDocumentModel('programme_formation', 'product', 'ProgrammeFormationPDF');
+    }
 
     if (dolimeet_programme_has_schemas_module() && is_object($user) && $user->id > 0) {
         $jsonPath = __DIR__ . '/../core/schemas/service_formation_qualiopi.json';
