@@ -172,7 +172,7 @@ class FinancialAndPedagogicalReportDocument extends SaturneDocuments
             $BPFInfos['sales'] += $invoice->total_ht;
 
             foreach ($BPFSubTagsC as $BPFSubTag => $BPFSubTagID) {
-                if (!is_array($formationServices[$BPFSubTagID]) || empty($formationServices[$BPFSubTagID])) {
+                if (empty($formationServices[$BPFSubTagID]) || !is_array($formationServices[$BPFSubTagID])) {
                     continue;
                 }
 

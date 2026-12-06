@@ -770,6 +770,10 @@ class modDoliMeet extends DolibarrModules
 
         saturne_manage_extrafields($extraFieldsArrays, $commonExtraFieldsValue);
 
+        // Register the Formation Service typology schema (#38736 / #1071) and PDF document model
+        require_once __DIR__ . '/../../lib/dolimeet_programme.lib.php';
+        dolimeet_programme_install_schema();
+
         if (getDolGlobalInt('DOLIMEET_EXTRAFIELDS_BACKWARD_COMPATIBILITY') == 0) {
             $extraFieldsArrays = [
                 'trainingsession_start'     => ['elementtype' => ['contrat']],

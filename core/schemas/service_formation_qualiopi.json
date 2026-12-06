@@ -1,0 +1,322 @@
+{
+    "uuid": "e0d1a0714f6f4b9c8a2e1071d0110001",
+    "schema_kind": "service",
+    "lang": "fr",
+    "title": "Service de formation (Qualiopi)",
+    "description": "Typologie Qualiopi pour les services de formation : informations clés, objectifs pédagogiques, public visé, prérequis, modalités, évaluation et accessibilité.",
+    "extrafields": [
+        {
+            "name": "prog_sep_general",
+            "label": "ProgSepGeneral",
+            "type": "separate",
+            "pos": 100,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "1",
+            "printable": 0
+        },
+        {
+            "name": "prog_subtitle",
+            "label": "ProgSubtitle",
+            "type": "varchar",
+            "size": "255",
+            "pos": 110,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1,
+            "aiprompt": "Propose un sous-titre court résumant le bénéfice opérationnel de cette formation."
+        },
+        {
+            "name": "prog_highlight",
+            "label": "ProgHighlight",
+            "type": "varchar",
+            "size": "255",
+            "pos": 120,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_action_type",
+            "label": "ProgActionType",
+            "type": "sellist",
+            "param": {
+                "options": {
+                    "c_trainingsession_type:label:rowid::(active:=:1)": null
+                }
+            },
+            "pos": 130,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_modality",
+            "label": "ProgModality",
+            "type": "varchar",
+            "size": "255",
+            "pos": 140,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_rncp_code",
+            "label": "ProgRncpCode",
+            "type": "varchar",
+            "size": "255",
+            "pos": 150,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_version",
+            "label": "ProgVersion",
+            "type": "varchar",
+            "size": "255",
+            "pos": 160,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_sep_logistics",
+            "label": "ProgSepLogistics",
+            "type": "separate",
+            "pos": 200,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "1",
+            "printable": 0
+        },
+        {
+            "name": "prog_location",
+            "label": "ProgLocation",
+            "type": "varchar",
+            "size": "255",
+            "pos": 210,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_location_detail",
+            "label": "ProgLocationDetail",
+            "type": "varchar",
+            "size": "255",
+            "pos": 220,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_access_delay",
+            "label": "ProgAccessDelay",
+            "type": "varchar",
+            "size": "255",
+            "pos": 230,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_access_delay_detail",
+            "label": "ProgAccessDelayDetail",
+            "type": "varchar",
+            "size": "255",
+            "pos": 240,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_min_trainees",
+            "label": "ProgMinTrainees",
+            "type": "int",
+            "size": "10",
+            "pos": 250,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_max_trainees",
+            "label": "ProgMaxTrainees",
+            "type": "int",
+            "size": "10",
+            "pos": 260,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_price_detail",
+            "label": "ProgPriceDetail",
+            "type": "varchar",
+            "size": "255",
+            "pos": 270,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_sep_pedagogy",
+            "label": "ProgSepPedagogy",
+            "type": "separate",
+            "pos": 300,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "1",
+            "printable": 0
+        },
+        {
+            "name": "prog_objective",
+            "label": "ProgObjective",
+            "type": "html",
+            "pos": 310,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1,
+            "aiprompt": "Rédige l'objectif pédagogique principal de cette action de formation conforme Qualiopi."
+        },
+        {
+            "name": "prog_operational_objectives",
+            "label": "ProgOperationalObjectives",
+            "type": "html",
+            "help": "ProgOperationalObjectivesHelp",
+            "pos": 320,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1,
+            "aiprompt": "Liste les objectifs opérationnels sous forme de liste à puces commençant par « Être capable de… »."
+        },
+        {
+            "name": "prog_target_audience",
+            "label": "ProgTargetAudience",
+            "type": "html",
+            "pos": 330,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_prerequisites",
+            "label": "ProgPrerequisites",
+            "type": "html",
+            "pos": 340,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_positioning",
+            "label": "ProgPositioning",
+            "type": "html",
+            "pos": 350,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_registration",
+            "label": "ProgRegistration",
+            "type": "html",
+            "pos": 360,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_funding",
+            "label": "ProgFunding",
+            "type": "html",
+            "pos": 370,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_sep_modalities",
+            "label": "ProgSepModalities",
+            "type": "separate",
+            "pos": 400,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "1",
+            "printable": 0
+        },
+        {
+            "name": "prog_methods",
+            "label": "ProgMethods",
+            "type": "html",
+            "pos": 410,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_evaluation",
+            "label": "ProgEvaluation",
+            "type": "html",
+            "pos": 420,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_validation_threshold",
+            "label": "ProgValidationThreshold",
+            "type": "int",
+            "size": "10",
+            "help": "ProgValidationThresholdHelp",
+            "pos": 430,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_accessibility",
+            "label": "ProgAccessibility",
+            "type": "html",
+            "pos": 440,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        },
+        {
+            "name": "prog_trainer",
+            "label": "ProgTrainer",
+            "type": "html",
+            "pos": 450,
+            "langs": "dolimeet@dolimeet",
+            "alwayseditable": 1,
+            "list": "4",
+            "printable": 1
+        }
+    ]
+}
