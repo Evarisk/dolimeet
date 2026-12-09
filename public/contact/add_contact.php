@@ -220,43 +220,101 @@ $title = $langs->trans('PublicAddContact');
 $conf->dol_hide_topmenu  = 1;
 $conf->dol_hide_leftmenu = 1;
 
-saturne_header(0, '', $title, '', '', 0, 0, [], [], '', 'page-public-card'); ?>
+// Trainees already on the contract, shown above the form so that nobody is typed twice
+$trainees = $object->liste_contact(-1, 'external', 0, 'TRAINEE');
+$trainees = is_array($trainees) ? $trainees : [];
+
+$object->fetch_thirdparty();
+
+$contractLabel = $object->ref . ((is_object($object->project) && !empty($object->project->title)) ? ' - ' . $object->project->title : '');
+
+saturne_header(0, '', $title, '', '', 0, 0, [], [], '', 'page-public-card page-public-contact'); ?>
 
 <div class="public-card__container" data-public-interface="true">
-    <?php if ($publicInterfaceEnabled) : ?>
-        <div class="public-card__header">
-            <div class="header-information">
-                <div class="information-title">Convention de formation <?php echo dol_escape_htmltag($object->ref . (is_object($object->project) ? ' - ' . $object->project->ref . ' - ' . $object->project->title : '')); ?></div>
-            </div>
+    <div class="public-card__header wpeo-gridlayout grid-2 grid-gap-2">
+        <div class="header-information">
+            <div class="information-title"><?php echo $langs->trans('PublicAddContact'); ?></div>
+            <?php if (is_object($object->thirdparty) && !empty($object->thirdparty->name)) : ?>
+                <div class="information-user"><?php echo dol_escape_htmltag($object->thirdparty->name); ?></div>
+            <?php endif; ?>
         </div>
-
-        <?php $contacts = $object->liste_contact(-1, 'external', 0, 'TRAINEE');
-        foreach ((is_array($contacts) ? $contacts : []) as $contactSingle) : ?>
-            <div class="existing-contact">
-                <span class="contact-name"><?php echo img_picto('', 'contact', 'class="pictofixedwith paddingright"') . dol_escape_htmltag($contactSingle['firstname'] . ' ' . $contactSingle['lastname']); ?></span>
-                <span class="contact-email"><?php echo dol_escape_htmltag((string) $contactSingle['email']); ?></span>
-            </div>
-        <?php endforeach; ?>
-
-        <form id="contactsForm" method="POST" action="<?php echo dol_escape_htmltag($pageUrl); ?>">
-        <input type="hidden" name="token" value="<?php echo newToken(); ?>">
-        <input type="hidden" name="action" value="add_contact">
-            <div id="contactsList">
-                <div class="contact-row">
-                    <input type="text" class="firstname" name="firstname[]" placeholder="<?php echo $langs->transnoentities('FirstName'); ?>" required>
-                    <input type="text" class="lastname" name="lastname[]" placeholder="<?php echo $langs->transnoentities('LastName'); ?>" required>
-                    <input type="email" class="email" name="email[]" placeholder="<?php echo $langs->transnoentities('Email'); ?>" required>
+        <div class="header-objet">
+            <div class="objet-container">
+                <div class="objet-info">
+                    <div class="objet-type"><?php echo $langs->trans('TrainingContract'); ?></div>
+                    <div class="objet-label"><?php echo dol_escape_htmltag($contractLabel); ?></div>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <div class="public-card__footer">
-                <button type="button" class="wpeo-button btn-add" id="addContact" style="width: 90%; margin-top: 10px;">+ Ajouter un contact</button>
-                <button type="submit" class="wpeo-button no-load button-disable btn-save"><i class="fas fa-save"></i></button>
+    <?php if ($publicInterfaceEnabled) : ?>
+        <div class="public-card__content public-contact">
+            <div class="public-contact__section">
+                <div class="public-contact__title">
+                    <?php echo $langs->trans('RegisteredTrainees'); ?>
+                    <span class="public-contact__count"><?php echo count($trainees); ?></span>
+                </div>
+                <?php if (empty($trainees)) : ?>
+                    <div class="public-contact__empty"><?php echo $langs->trans('NoTraineeRegisteredYet'); ?></div>
+                <?php else : ?>
+                    <ul class="public-contact__trainees">
+                        <?php foreach ($trainees as $trainee) : ?>
+                            <li class="public-contact__trainee">
+                                <span class="public-contact__initials"><?php echo dol_escape_htmltag(dol_strtoupper(dol_substr((string) $trainee['firstname'], 0, 1) . dol_substr((string) $trainee['lastname'], 0, 1))); ?></span>
+                                <span class="public-contact__name"><?php echo dol_escape_htmltag($trainee['firstname'] . ' ' . $trainee['lastname']); ?></span>
+                                <span class="public-contact__email"><?php echo dol_escape_htmltag((string) $trainee['email']); ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </div>
-        </form>
-    <?php else :
-        print '<div class="center">' . $langs->trans('PublicInterfaceForbidden', $langs->transnoentities('OfPublicVehicleLogBook')) . '</div>';
-    endif; ?>
+
+            <form id="contactsForm" class="wpeo-form public-contact__section" method="POST" action="<?php echo dol_escape_htmltag($pageUrl); ?>">
+                <input type="hidden" name="token" value="<?php echo newToken(); ?>">
+                <input type="hidden" name="action" value="add_contact">
+
+                <div class="public-contact__title"><?php echo $langs->trans('AddTrainees'); ?></div>
+                <div class="public-contact__labels" aria-hidden="true">
+                    <span class="form-label"><?php echo $langs->trans('FirstName'); ?></span>
+                    <span class="form-label"><?php echo $langs->trans('LastName'); ?></span>
+                    <span class="form-label"><?php echo $langs->trans('Email'); ?></span>
+                </div>
+                <div id="contactsList">
+                    <div class="contact-row">
+                        <div class="form-element">
+                            <div class="form-field-container">
+                                <input type="text" class="form-field firstname" name="firstname[]" placeholder="<?php echo dol_escape_htmltag($langs->transnoentities('FirstName')); ?>" aria-label="<?php echo dol_escape_htmltag($langs->transnoentities('FirstName')); ?>" autocomplete="off" required>
+                            </div>
+                        </div>
+                        <div class="form-element">
+                            <div class="form-field-container">
+                                <input type="text" class="form-field lastname" name="lastname[]" placeholder="<?php echo dol_escape_htmltag($langs->transnoentities('LastName')); ?>" aria-label="<?php echo dol_escape_htmltag($langs->transnoentities('LastName')); ?>" autocomplete="off" required>
+                            </div>
+                        </div>
+                        <div class="form-element">
+                            <div class="form-field-container">
+                                <input type="email" class="form-field email" name="email[]" placeholder="<?php echo dol_escape_htmltag($langs->transnoentities('Email')); ?>" aria-label="<?php echo dol_escape_htmltag($langs->transnoentities('Email')); ?>" autocomplete="off" required>
+                            </div>
+                        </div>
+                        <button type="button" class="wpeo-button button-square-40 button-transparent no-load remove-btn" title="<?php echo dol_escape_htmltag($langs->transnoentities('RemoveTraineeRow')); ?>" aria-label="<?php echo dol_escape_htmltag($langs->transnoentities('RemoveTraineeRow')); ?>"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+
+                <button type="button" class="wpeo-button button-bordered button-main no-load public-contact__add" id="addContact"><i class="fas fa-plus pictofixedwidth"></i><?php echo $langs->trans('AddTraineeRow'); ?></button>
+
+                <div class="public-card__footer">
+                    <button type="submit" class="wpeo-button no-load button-disable btn-save"><i class="fas fa-save pictofixedwidth"></i><?php echo $langs->trans('SaveTrainees'); ?></button>
+                </div>
+            </form>
+        </div>
+    <?php else : ?>
+        <div class="wpeo-notice notice-info">
+            <div class="notice-content">
+                <div class="notice-subtitle"><?php echo $langs->trans('PublicAddContactClosed'); ?></div>
+            </div>
+        </div>
+    <?php endif; ?>
 </div>
 <?php
 llxFooter('', 'public');

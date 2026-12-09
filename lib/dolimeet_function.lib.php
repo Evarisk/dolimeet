@@ -373,6 +373,34 @@ function dolimeet_get_public_contact_url(CommonObject $contract): string
 }
 
 /**
+ * Short URL of the public page where the customer adds the trainees of a training contract
+ *
+ * The full URL carries a key of 64 characters: the short one is the link given to the customer. Every call returns
+ * the same short URL, created on the first one. Without the short URLs of Saturne (s/ entry point), the full URL
+ *
+ * @param  CommonObject $contract Training contract, fetched
+ * @param  User         $user     User creating the short URL on the first call
+ * @return string                 URL, empty when no key can be made
+ * @throws Exception
+ */
+function dolimeet_get_public_contact_short_url(CommonObject $contract, User $user): string
+{
+    global $db;
+
+    $fullUrl = dolimeet_get_public_contact_url($contract);
+    if ($fullUrl === '' || !is_file(dol_buildpath('/saturne/s/index.php'))) {
+        return $fullUrl;
+    }
+
+    require_once dol_buildpath('/saturne/class/saturneredirection.class.php');
+
+    $saturneRedirection = new SaturneRedirection($db);
+    $shortUrl           = $saturneRedirection->getShortUrl($fullUrl, $user);
+
+    return $shortUrl !== '' ? $shortUrl : $fullUrl;
+}
+
+/**
  * Reference of a training contract already created from one of these proposals, other than the given contract
  *
  * A training contract is the one with a training session type (extrafield trainingsession_type). Its link to the

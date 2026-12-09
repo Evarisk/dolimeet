@@ -520,7 +520,15 @@ SatisfactionSurveyUniqueContent      = Bonjour,<br /><br />Afin d’améliorer c
 
 
 # Public interface - Interface publique
-PublicAddContact                              = Contact - Page publique
+PublicAddContact                              = Inscription des stagiaires
+PublicAddContactLink                          = Lien d'inscription des stagiaires
+PublicAddContactClosed                        = L’inscription en ligne des stagiaires est fermée. Contactez votre organisme de formation.
+RegisteredTrainees                            = Stagiaires inscrits
+NoTraineeRegisteredYet                        = Aucun stagiaire inscrit pour l’instant.
+AddTrainees                                   = Ajouter des stagiaires
+AddTraineeRow                                 = Ajouter un stagiaire
+RemoveTraineeRow                              = Retirer cette ligne
+SaveTrainees                                  = Enregistrer
 ContactsAdded                                 = Contacts ajoutés
 ContactsAlreadyAdded                          = Contacts déjà ajoutés
 MissingSatisfactionSurveyConfig               = Erreur : configuration manquante de l'enquête de satisfaction<br><a href="../../admin/setup.php#satisfaction_survey">Veuillez cliquer ici pour vous rendre sur la page de configuration</a>

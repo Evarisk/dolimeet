@@ -1,0 +1,178 @@
+// Public page where the customer registers the trainees of a training agreement (public/contact/add_contact.php)
+// The card, its header and the form fields are the ones of Saturne (page-public-card, wpeo-form)
+
+$public-contact__primary: #0d8aff;
+$public-contact__grey: #ececec;
+
+.page-public-contact {
+  .public-contact__section + .public-contact__section {
+    margin-top: 2em;
+  }
+
+  .public-contact__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-bottom: 0.8em;
+    font-size: 16px;
+    font-weight: 600;
+    color: #263c5c;
+  }
+
+  .public-contact__count {
+    min-width: 1.8em;
+    padding: 0 0.5em;
+    border-radius: 1em;
+    background: rgba($public-contact__primary, 0.12);
+    color: $public-contact__primary;
+    font-size: 12px;
+    line-height: 1.8em;
+    text-align: center;
+  }
+
+  .public-contact__empty {
+    padding: 1em;
+    border: 1px dashed rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    color: rgba(0, 0, 0, 0.55);
+    text-align: center;
+  }
+
+  // Trainees already registered
+  .public-contact__trainees {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid rgba($public-contact__primary, 0.2);
+    border-radius: 6px;
+  }
+
+  .public-contact__trainee {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    padding: 0.6em 1em;
+
+    + .public-contact__trainee {
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+  }
+
+  .public-contact__initials {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba($public-contact__primary, 0.12);
+    color: $public-contact__primary;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .public-contact__name {
+    font-weight: 600;
+  }
+
+  .public-contact__email {
+    margin-left: auto;
+    color: rgba(0, 0, 0, 0.6);
+    overflow-wrap: anywhere;
+  }
+
+  // Rows of the trainees to add: first name, last name, email, then the button removing the row
+  .public-contact__labels,
+  .contact-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr 40px;
+    gap: 0.6em;
+    align-items: center;
+  }
+
+  .public-contact__labels .form-label {
+    margin: 0 0 0.2em;
+  }
+
+  .contact-row + .contact-row {
+    margin-top: 0.6em;
+  }
+
+  // Same height for every field: eldy pads the email fields more than the text ones
+  .wpeo-form .form-element .form-field-container .form-field {
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    padding: 0 0.8em;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 14px;
+
+    &:focus {
+      border-color: $public-contact__primary;
+      background: #fff;
+    }
+  }
+
+  .remove-btn {
+    color: rgba(0, 0, 0, 0.4);
+
+    &:hover {
+      background: $public-contact__grey;
+      box-shadow: none;
+      color: rgba(0, 0, 0, 0.8);
+    }
+  }
+
+  // Nothing to remove while the form has one row
+  .contact-row:only-child .remove-btn {
+    visibility: hidden;
+  }
+
+  .public-contact__add {
+    margin-top: 1em;
+    font-size: 14px;
+  }
+
+  @media (max-width: 700px) {
+    .public-card__container {
+      padding: 1.2em;
+    }
+
+    .public-contact__labels {
+      display: none;
+    }
+
+    // One card per trainee, the fields one under the other and the remove button at the top right
+    .contact-row {
+      grid-template-columns: 1fr 40px;
+      padding: 0.8em;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 6px;
+
+      .form-element {
+        grid-column: 1;
+      }
+
+      .remove-btn {
+        grid-column: 2;
+        grid-row: 1;
+      }
+    }
+
+    .public-contact__trainee {
+      flex-wrap: wrap;
+    }
+
+    .public-contact__email {
+      width: 100%;
+      margin-left: calc(32px + 0.8em);
+    }
+
+    .public-contact__add,
+    .public-card__footer .wpeo-button {
+      width: 100%;
+    }
+  }
+}
