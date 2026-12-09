@@ -912,10 +912,11 @@ class Session extends SaturneObject
 
             $nb = (int) $signatoryCount->nb;
             $array[$signatoryCount->object_type]['data']['nbSession'] += $nb;
-            if (isset($array[$signatoryCount->object_type]['data']['attendance'][$signatoryCount->attendance])) {
+            // A null attendance or role counts for none of them: null as an array offset is deprecated in PHP 8.5, even in isset()
+            if ($signatoryCount->attendance !== null && isset($array[$signatoryCount->object_type]['data']['attendance'][$signatoryCount->attendance])) {
                 $array[$signatoryCount->object_type]['data']['attendance'][$signatoryCount->attendance]['nbAttendance'] += $nb;
             }
-            if (isset($array[$signatoryCount->object_type]['data']['roles'][$signatoryCount->role])) {
+            if ($signatoryCount->role !== null && isset($array[$signatoryCount->object_type]['data']['roles'][$signatoryCount->role])) {
                 $array[$signatoryCount->object_type]['data']['roles'][$signatoryCount->role]['nbSignatory'] += $nb;
             }
         }

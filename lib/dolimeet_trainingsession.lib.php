@@ -240,3 +240,44 @@ function get_formation_label(CommonObject $object): string
 
     return $formationLabel;
 }
+
+/**
+ * Next position of a template training session of a service: after the last one, 1 for the first
+ *
+ * @param  int $serviceId Row ID of the service (product of type service)
+ * @return int            Next position
+ */
+function trainingsession_next_template_position(int $serviceId): int
+{
+    global $conf, $db;
+
+    $sql  = 'SELECT MAX(t.position) as position FROM ' . MAIN_DB_PREFIX . 'dolimeet_session as t';
+    $sql .= " WHERE t.type = 'trainingsession' AND t.model = 1 AND t.element_type = 'service'";
+    $sql .= ' AND t.fk_element = ' . $serviceId . ' AND t.entity = ' . ((int) $conf->entity) . ' AND t.status >= 0';
+
+    $resql = $db->query($sql);
+    $obj   = $resql ? $db->fetch_object($resql) : null;
+
+    return (int) ($obj->position ?? 0) + 1;
+}
+
+/**
+ * Label of a template training session of a service, after the naming chart {Service} - J{position} - {Morning|Afternoon}
+ *
+ * The half day comes from the start hour: from the afternoon start of the settings on, it is the afternoon.
+ *
+ * @param  string $serviceLabel Label of the service
+ * @param  int    $position     Position of the session in the training
+ * @param  int    $startHour    Start hour of the session
+ * @param  int    $startMin     Start minute of the session
+ * @return string               Label
+ */
+function trainingsession_template_label(string $serviceLabel, int $position, int $startHour, int $startMin): string
+{
+    global $langs;
+
+    $afternoonStart = explode(':', getDolGlobalString('DOLIMEET_TRAININGSESSION_AFTERNOON_START_HOUR', '14:00'));
+    $isAfternoon    = $startHour * 60 + $startMin >= ((int) $afternoonStart[0]) * 60 + (int) ($afternoonStart[1] ?? 0);
+
+    return $serviceLabel . ' - J' . $position . ' - ' . $langs->transnoentities($isAfternoon ? 'Afternoon' : 'Morning');
+}

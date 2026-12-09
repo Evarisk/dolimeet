@@ -133,7 +133,7 @@ print load_fiche_titre($title, $linkBack, 'title_setup');
 
 // Configuration header
 $head = dolimeet_admin_prepare_head();
-print dol_get_fiche_head($head, 'financial_and_pedagogical_report', $title, -1, 'dolimeet_color@dolimeet');
+print saturne_get_tabs_head($head, 'financial_and_pedagogical_report', $title, 'dolimeet_color@dolimeet');
 
 // Generate categories.
 print load_fiche_titre($langs->trans('Config'), '', '');

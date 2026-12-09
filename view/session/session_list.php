@@ -357,6 +357,39 @@ if (empty($resHook)) {
             setEventMessages($langs->trans('NoPDFForSelectedTrainingsessions'), [], 'warnings');
         }
     }
+
+    // Signature emails mass action (#817), offered by ActionsDolimeet::addMoreMassActions() and confirmed through
+    // ActionsDolimeet::doPreMassActions(): each attendant who has not signed gets its own signature email
+    // Confirmation and selection read from the request: $confirm and $toselect are filled by saturne_load_list_parameters(),
+    // out of PHPStan's sight
+    $selectedSessionIds = array_map('intval', GETPOST('toselect', 'array'));
+    if ($action == 'sendsignatureemails' && GETPOST('confirm', 'alpha') == 'yes' && $permissiontoadd && !empty($selectedSessionIds) && in_array($object->element, ['trainingsession', 'meeting', 'audit'])) {
+        require_once __DIR__ . '/../../lib/dolimeet_function.lib.php';
+
+        $sendResult = dolimeet_send_signature_emails($selectedSessionIds, $object->element);
+
+        if (!empty($sendResult['noSetup'])) {
+            setEventMessages($sendResult['noSetup'], [], 'warnings');
+        }
+        if ($sendResult['sent'] > 0) {
+            setEventMessages($langs->trans('SignatureEmailsSent', $sendResult['sent']), []);
+        } elseif (empty($sendResult['noSetup']) && empty($sendResult['noEmail']) && empty($sendResult['errors']) && $sendResult['skippedSessions'] < count($selectedSessionIds)) {
+            setEventMessages($langs->trans('SignatureEmailsNothingToSend'), [], 'warnings');
+        }
+        if ($sendResult['skippedSessions'] > 0) {
+            setEventMessages($langs->trans('SignatureEmailsSessionsSkipped', $sendResult['skippedSessions']), [], 'warnings');
+        }
+        if (!empty($sendResult['noEmail'])) {
+            setEventMessages($langs->trans('SignatureEmailsNoEmail', dol_escape_htmltag(implode(', ', $sendResult['noEmail']))), [], 'warnings');
+        }
+        if (!empty($sendResult['errors'])) {
+            setEventMessages('', $sendResult['errors'], 'errors');
+        }
+
+        // Done: the saturne template must not take the selection over
+        $action     = 'list';
+        $massaction = '';
+    }
 }
 
 /*

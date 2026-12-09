@@ -34,7 +34,7 @@
  */
 function dolimeet_completesubstitutionarray(array &$substitutionarray, Translate $langs, $object)
 {
-    global $conf, $db;
+    global $conf, $db, $user;
 
     if (!is_object($object)) {
         return;
@@ -134,11 +134,12 @@ function dolimeet_completesubstitutionarray(array &$substitutionarray, Translate
         }
     }
 
-    // Link of the public page where the customer adds the trainees: training contracts only, with the key of the contract
+    // Link of the public page where the customer adds the trainees: training contracts only, with the key of the contract.
+    // The short link when a user can create it, the same one as the button of the contract card
     $substitutionarray['__DOLIMEET_PUBLIC_INTERFACE_CONTACT_URL__'] = '';
     if ($object->element == 'contrat' && !empty($object->array_options['options_trainingsession_type'])) {
         require_once __DIR__ . '/../../lib/dolimeet_function.lib.php';
 
-        $substitutionarray['__DOLIMEET_PUBLIC_INTERFACE_CONTACT_URL__'] = dolimeet_get_public_contact_url($object);
+        $substitutionarray['__DOLIMEET_PUBLIC_INTERFACE_CONTACT_URL__'] = ($user instanceof User && $user->id > 0) ? dolimeet_get_public_contact_short_url($object, $user) : dolimeet_get_public_contact_url($object);
     }
 }

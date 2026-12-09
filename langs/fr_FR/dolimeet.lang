@@ -26,6 +26,9 @@ DoliMeetDescriptionLong = Suivi des réunions, sessions de formation, audit
 # Config page - Page d'administration
 #
 
+# Tab groups - Groupes d'onglets
+TabGroupSessions = Sessions
+
 # Public interface - Interface publique
 ContactPublicInterfaceEnabled             = Activer l'interface publique d'ajout de contact au contrat
 ContactPublicInterfaceEnabledDescription  = Permet aux contacts externes d'être ajoutés aux contrats via une interface publique sécurisée
@@ -100,8 +103,18 @@ WelcomeBooklet                      = Livret d'accueil
 RulesOfProcedure                    = Réglement intérieur
 FormationServiceMainCategory        = Catégorie principale des services de formation
 FormationVariousServiceMainCategory = Catégorie principale des services divers de formation
+ExampleFormationService              = Service de formation d'exemple
+ExampleFormationServiceHelp          = Crée un premier service de formation, tagué avec la catégorie principale des services de formation. Sa description liste ce que le programme d'une formation doit indiquer : il suffit de la compléter, puis d'y ajouter les sessions modèles depuis son onglet DoliMeet.
+CreateExampleFormationService        = Créer le service de formation d'exemple
+ExampleFormationServiceLabel         = Formation d'exemple - 7 heures
+ExampleFormationServiceDescription   = <p>Service d'exemple créé par DoliMeet : remplacez chaque point par le contenu de votre formation. Le programme remis aux stagiaires doit les indiquer.</p><ul><li><strong>Objectifs pédagogiques</strong> : ce que le stagiaire saura faire à l'issue de la formation, avec des verbes d'action.</li><li><strong>Public visé et prérequis</strong> : à qui s'adresse la formation, connaissances ou matériel nécessaires.</li><li><strong>Durée et modalités</strong> : durée en heures, présentiel ou distanciel, intra ou inter-entreprise, délai d'accès.</li><li><strong>Programme</strong> : déroulé par demi-journée ; une session modèle DoliMeet par demi-journée (onglet DoliMeet du service).</li><li><strong>Méthodes et moyens pédagogiques</strong> : apports théoriques, exercices, supports remis.</li><li><strong>Modalités d'évaluation</strong> : quiz, mise en situation, attestation, questionnaire de satisfaction.</li><li><strong>Accessibilité</strong> : référent handicap et adaptations possibles.</li><li><strong>Formateur</strong> : qualification de l'intervenant.</li><li><strong>Tarif</strong> : prix par stagiaire ou par groupe.</li></ul>
+ExampleFormationServiceCreated       = Service de formation d'exemple créé : %s
+ExampleFormationServiceExists        = Le service de formation d'exemple existe déjà
+ExampleFormationServiceNeedsCategory = Choisissez d'abord la catégorie principale des services de formation : le service d'exemple en porte le tag
 TrainingSessionTemplates            = Modèles de sessions de formation
 TrainingSessionDurations            = Durée de la formation
+TrainingSessionTimeSlots            = Plages horaires de la formation
+ConfigurationProgress               = %s réglages sur %s faits
 MorningStartHour                    = Heure de début de matinée
 MorningEndHour                      = Heure de fin de matinée
 AfternoonStartHour                  = Heure de début d'après-midi
@@ -202,6 +215,12 @@ NoCertificateBecauseAbsent            = Aucun certificat n'a été généré pou
 ErrorMissingTrainingSessionProjectInfo = Attention : information du projet de formation manquante
 DownloadPDFs                          = Télécharger les PDF
 NoPDFForSelectedTrainingsessions      = Aucun PDF n'a été généré pour les sessions de formation sélectionnées.
+SendSignatureEmails                   = Envoyer les mails de signature
+ConfirmSendSignatureEmails            = Envoyer son mail de signature à chaque participant qui n'a pas encore signé, dans les %s sessions sélectionnées ? Seules les sessions validées, hors modèles, sont concernées ; les absents ne reçoivent rien.
+SignatureEmailsSent                   = %s mail(s) de signature envoyé(s)
+SignatureEmailsNothingToSend          = Aucun mail de signature à envoyer : les participants des sessions sélectionnées ont signé ou sont absents
+SignatureEmailsSessionsSkipped        = %s session(s) ignorée(s) : seules les sessions validées, hors modèles, se signent
+SignatureEmailsNoEmail                = Sans adresse e-mail, rien n'a été envoyé à : %s
 ODTDocumentsNotConvertedToPDF         = %s document(s) ODT n'ont pas pu être convertis en PDF et manquent dans le ZIP. Vérifiez la configuration de la conversion ODT vers PDF (LibreOffice).
 SessionsWithoutAttendantsNotValidated = Non validé(s) faute d'au moins un participant pour chaque rôle : %s
 
@@ -501,7 +520,16 @@ SatisfactionSurveyUniqueContent      = Bonjour,<br /><br />Afin d’améliorer c
 
 
 # Public interface - Interface publique
-PublicAddContact                              = Contact - Page publique
+PublicAddContact                              = Inscription des stagiaires
+PublicAddContactLink                          = Lien d'inscription des stagiaires
+PublicAddContactClosed                        = L’inscription en ligne des stagiaires est fermée. Contactez votre organisme de formation.
+PublicContactTrainingSessions                 = Sessions de la formation
+NoTrainingSessionPlannedYet                   = Les dates des sessions ne sont pas encore fixées.
+DateToBeDefined                               = Date à définir
+ShowOtherTrainingSessions                     = Voir les %s autres sessions
+RegisteredTrainees                            = Stagiaires inscrits
+NoTraineeRegisteredYet                        = Aucun stagiaire inscrit pour l’instant.
+AddTraineeRow                                 = Ajouter un stagiaire
 ContactsAdded                                 = Contacts ajoutés
 ContactsAlreadyAdded                          = Contacts déjà ajoutés
 MissingSatisfactionSurveyConfig               = Erreur : configuration manquante de l'enquête de satisfaction<br><a href="../../admin/setup.php#satisfaction_survey">Veuillez cliquer ici pour vous rendre sur la page de configuration</a>
@@ -582,6 +610,7 @@ TrainingLegalNotice                 = Sans préjudice des délais imposés par l
 SurveyReminderCronLabel              = Relance des questionnaires de satisfaction non répondus
 SurveyReminderCronComment            = Renvoie le lien du questionnaire aux participants qui n'y ont pas encore répondu, tous les DOLIMEET_SATISFACTION_SURVEY_REMINDER_DELAY jours et au plus DOLIMEET_SATISFACTION_SURVEY_REMINDER_MAX fois
 SurveyReminderDigiQualiRequired      = DigiQuali 1.11.0 ou supérieur est nécessaire pour relancer les questionnaires
+DigiQualiForSatisfactionSurveys      = Pour la gestion automatisée des enquêtes de satisfaction (questionnaires envoyés aux participants des sessions de formation, relances, réponses), vous pouvez installer le module DigiQuali, en version 1.11.0 ou supérieure : %s.
 SurveyReminderNoSheetConfigured      = Aucun modèle de questionnaire de satisfaction n'est configuré, il n'y a rien à relancer
 SurveyReminderNothingToSend          = Aucun questionnaire à relancer
 SurveyReminderResult                 = %d relance(s) envoyée(s), %d ignorée(s)
@@ -613,3 +642,61 @@ BillingContacts                      = Facturation convention
 FollowUpContacts                     = Suivi convention
 ContractInvoicing                    = Facturation
 ContractPayment                      = Paiement
+
+# Programme de formation (#1071)
+ProgrammeFormationPDF               = Programme de formation (Qualiopi)
+TrainingProgramme                   = Programme de formation
+ProgSepGeneral                      = Programme : informations générales
+ProgSepLogistics                    = Programme : organisation et tarifs
+ProgSepPedagogy                     = Programme : objectifs et public
+ProgSepModalities                   = Programme : moyens, évaluation et accessibilité
+ProgSubtitle                        = Programme : sous-titre
+ProgHighlight                       = Programme : mention mise en avant
+ProgActionType                      = Programme : type d'action
+ProgModality                        = Programme : modalité
+ProgRncpCode                        = Programme : code RNCP / RS
+ProgLocation                        = Programme : lieu
+ProgLocationDetail                  = Programme : lieu, précision
+ProgAccessDelay                     = Programme : délai d'accès
+ProgAccessDelayDetail               = Programme : délai d'accès, précision
+ProgMinTrainees                     = Programme : effectif minimum
+ProgMaxTrainees                     = Programme : effectif maximum
+ProgPriceDetail                     = Programme : tarif, précision
+ProgObjective                       = Programme : objectif de la formation
+ProgOperationalObjectives           = Programme : objectifs opérationnels
+ProgOperationalObjectivesHelp       = Un objectif par ligne ou par puce, sous la forme « Être capable de… »
+ProgTargetAudience                  = Programme : public visé
+ProgPrerequisites                   = Programme : prérequis
+ProgPositioning                     = Programme : positionnement à l'entrée
+ProgRegistration                    = Programme : modalités d'inscription
+ProgFunding                         = Programme : financements possibles
+ProgMethods                         = Programme : méthodes et moyens
+ProgEvaluation                      = Programme : évaluation et validation
+ProgValidationThreshold             = Programme : seuil de validation des acquis (%)
+ProgValidationThresholdHelp         = Note minimale, en %, pour valider les acquis (0 à 100)
+ProgAccessibility                   = Programme : accessibilité
+ProgTrainer                         = Programme : formateur
+ProgVersion                         = Programme : version
+ProgErrorNoTemplateSession          = Programme : aucune session modèle pour ce service, le déroulé sera vide
+ProgErrorDurationMismatch           = Programme : le total des sessions modèles (%s) diffère de la durée du service (%s)
+ProgErrorTrainees                   = Programme : effectif minimum (%s) supérieur au maximum (%s)
+ProgErrorThreshold                  = Programme : seuil de validation hors de 0 à 100 (%s)
+ProgErrorMissingFields              = Programme généré avec des champs Qualiopi vides : %s
+ProgMissingField                    = Champ manquant : %s
+ProgErrorTooManyPages               = Programme sur %s pages : le modèle prévoit %s pages maximum, raccourcissez les contenus
+ProgConfigureTypologyBtn            = Configurer la typologie et le PDF
+ProgTypologyStatusTitle             = Typologie « Service de formation (Qualiopi) »
+ProgSchemasModuleStatus             = Module Schemas (Typologies)
+ProgSchemasFallbackMode             = Désactivé (mode extrafields produit de secours)
+ProgTypologyUuid                    = Identifiant universel (UUID) du schéma
+ProgReinstallTypologyBtn            = Installer / mettre à jour la typologie et le modèle PDF
+ProgLinkExistingServicesBtn         = Lier et préremplir les services de formation existants
+ProgSchemaInstalled                 = Typologie « Service de formation (Qualiopi) » installée / mise à jour (schéma #%s).
+ProgFallbackInstalled               = Modèle PDF et attributs supplémentaires installés (mode sans module Schemas).
+ProgInstallError                    = Erreur lors de l'installation du schéma de programme de formation.
+ProgExistingServicesLinked          = %s service(s) de formation lié(s) et prérempli(s).
+ProgPdfAppearanceTitle              = Apparence et mentions du PDF Programme
+ProgColorPrimary                    = Couleur principale
+ProgColorAccent                     = Couleur d'accentuation
+ProgComplaintText                   = Mention de réclamation (pied de page)
+ProgBackToModuleSetup               = Retour à la configuration du module

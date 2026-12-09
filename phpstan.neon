@@ -152,3 +152,5 @@ parameters:
         - '#in empty\(\) always exists and is always falsy#'
         - '#in empty\(\) always exists and is not falsy#'
         - '#in isset\(\) is not nullable#'
+        # Le module schemas (dolibarr-partner-community/schemas) est optionnel a l'execution et absent du checkout CI.
+        - '#\bSchema(Catalog|Value)?\b#'

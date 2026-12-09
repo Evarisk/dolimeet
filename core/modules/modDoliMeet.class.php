@@ -35,7 +35,7 @@ class modDoliMeet extends DolibarrModules
     /**
      * @var int[] Minimum version of Saturne required by module, same format as need_dolibarr_version: checked by init() and by the Saturne index page
      */
-    public $need_saturne_version = [23, 10, 1];
+    public $need_saturne_version = [23, 13, 0];
 
     /**
      * Constructor. Define names, constants, directories, boxes, permissions.
@@ -83,7 +83,7 @@ class modDoliMeet extends DolibarrModules
         $this->editor_url  = 'https://evarisk.com';
 
         // Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated' or a version string like 'x.y.z'.
-        $this->version = '23.2.4';
+        $this->version = '23.3.0';
 
         // Url to the file with your last numberversion of this module.
         //$this->url_last_version = 'http://www.example.com/versionmodule.txt';
@@ -370,9 +370,11 @@ class modDoliMeet extends DolibarrModules
 
         // Cronjobs (List of cron jobs entries to add when module is enabled).
         // unit_frequency must be 60 for minute, 3600 for hour, 86400 for day, 604800 for week.
+        // Labels are translation keys ("Key:langfile", translated on display): the core finds a job by its label, a
+        // translated one added a copy of the job at each activation in another language (Saturne#2006)
         $this->cronjobs = [
             0 => [
-                'label'         => $langs->transnoentities('SurveyReminderCronLabel'),
+                'label'         => 'SurveyReminderCronLabel:dolimeet@dolimeet',
                 'jobtype'       => 'method',
                 'class'         => '/dolimeet/class/dolimeetsurveyreminder.class.php',
                 'objectname'    => 'DoliMeetSurveyReminder',
@@ -768,6 +770,10 @@ class modDoliMeet extends DolibarrModules
 
         saturne_manage_extrafields($extraFieldsArrays, $commonExtraFieldsValue);
 
+        // Register the Formation Service typology schema (#38736 / #1071) and PDF document model
+        require_once __DIR__ . '/../../lib/dolimeet_programme.lib.php';
+        dolimeet_programme_install_schema();
+
         if (getDolGlobalInt('DOLIMEET_EXTRAFIELDS_BACKWARD_COMPATIBILITY') == 0) {
             $extraFieldsArrays = [
                 'trainingsession_start'     => ['elementtype' => ['contrat']],
@@ -805,6 +811,18 @@ class modDoliMeet extends DolibarrModules
 
         // insert_cronjobs() keeps an existing job as it is: the survey reminder would keep the /custom/ path it was first declared with
         $sql[] = 'UPDATE ' . MAIN_DB_PREFIX . "cronjob SET classesname = '/dolimeet/class/dolimeetsurveyreminder.class.php' WHERE classesname = '/custom/dolimeet/class/dolimeetsurveyreminder.class.php'";
+
+        // Jobs stored under a translated label take their key and lose their copies, before insert_cronjobs() looks for
+        // them. A Saturne without the helper keeps the translated labels: the key would add a copy of each job
+        if (function_exists('saturne_migrate_cronjob_labels')) {
+            if (saturne_migrate_cronjob_labels($this) < 0) {
+                return -1;
+            }
+        } else {
+            foreach ($this->cronjobs as $key => $cronjob) {
+                $this->cronjobs[$key]['label'] = $langs->transnoentities(preg_replace('/:.*$/', '', $cronjob['label']));
+            }
+        }
 
         $result = $this->_init($sql, $options);
 
