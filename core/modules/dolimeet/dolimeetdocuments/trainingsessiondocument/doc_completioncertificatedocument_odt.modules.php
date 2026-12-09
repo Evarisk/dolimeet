@@ -128,13 +128,19 @@ class doc_completioncertificatedocument_odt extends SaturneDocumentModel
         $tmpArray['date_end']   = dol_print_date($object->date_end, 'dayhour', 'tzuserrel');
         $tmpArray['duration']   = convertSecondToTime($object->duration, 'allhourmin');
 
-        $tmpArray['attendant_fullname'] = strtoupper($moreParam['attendant']->lastname) . ' ' . ucfirst($moreParam['attendant']->firstname);
-        if ($moreParam['attendant']->element_type == 'user') {
+        // From a contract without any validated session, the standard generation runs without attendant: name and company left empty
+        $attendant = $moreParam['attendant'] ?? null;
+        if (is_object($attendant)) {
+            $tmpArray['attendant_fullname'] = strtoupper($attendant->lastname) . ' ' . ucfirst($attendant->firstname);
+        } else {
+            $tmpArray['attendant_fullname'] = '';
+        }
+        if (is_object($attendant) && $attendant->element_type == 'user') {
             $tmpArray['attendant_company_name'] = $conf->global->MAIN_INFO_SOCIETE_NOM;
-        } elseif ($moreParam['attendant']->element_type == 'socpeople') {
+        } elseif (is_object($attendant) && $attendant->element_type == 'socpeople') {
             $contact    = new Contact($this->db);
             $thirdparty = new Societe($this->db);
-            $contact->fetch($moreParam['attendant']->element_id);
+            $contact->fetch($attendant->element_id);
             $thirdparty->fetch($contact->fk_soc);
             $tmpArray['attendant_company_name'] = $thirdparty->name;
         } else {

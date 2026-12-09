@@ -69,6 +69,40 @@ window.dolimeet.session.event = function() {
       window.dolimeet.session.getDiffTimestamp();
     }, 100);
   });
+
+  // Label of a template of a service, kept in step with the naming chart as long as it was not typed (#787)
+  $(document).on('input', '#session_form #label', function () {
+    $(this).attr('data-typed', '1');
+  });
+  $(document).on('change', '#session_form #position, #session_form #date_starthour, #session_form #date_startmin', window.dolimeet.session.updateTemplateLabel);
+};
+
+/**
+ * Label of a template training session of a service, after the naming chart {Service} - J{position} - {Morning|Afternoon}
+ *
+ * The chart comes from #dolimeet-template-naming, printed by the creation form of a template of a service only. A label
+ * typed by the user is left as is.
+ *
+ * @memberof DoliMeet_Session
+ *
+ * @since   23.3.0
+ * @version 23.3.0
+ *
+ * @returns {void}
+ */
+window.dolimeet.session.updateTemplateLabel = function() {
+  const $naming = $('#dolimeet-template-naming');
+  const $label  = $('#session_form #label');
+  if (!$naming.length || !$label.length || $label.attr('data-typed') === '1') {
+    return;
+  }
+
+  const afternoon   = String($naming.attr('data-afternoon') || '14:00').split(':');
+  const start       = (parseInt($('#date_starthour').val(), 10) || 0) * 60 + (parseInt($('#date_startmin').val(), 10) || 0);
+  const isAfternoon = start >= (parseInt(afternoon[0], 10) || 0) * 60 + (parseInt(afternoon[1], 10) || 0);
+  const position    = parseInt($('#session_form #position').val(), 10) || 0;
+
+  $label.val($naming.attr('data-service') + ' - J' + position + ' - ' + $naming.attr(isAfternoon ? 'data-afternoon-label' : 'data-morning-label'));
 };
 
 /**

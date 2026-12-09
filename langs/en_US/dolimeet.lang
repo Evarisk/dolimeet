@@ -28,6 +28,9 @@ DoliMeetDescriptionLong = Follow-up of meetings, training sessions, audits
 # Config page
 #
 
+# Tab groups
+TabGroupSessions = Sessions
+
 # Setup
 SatisfactionSurvey                          = Satisfaction survey
 BillingSatisfactionSurvey                   = Billing satisfaction survey
@@ -94,6 +97,12 @@ TrainingSession                       = Training session
 Trainingsession                       = Training session
 TrainingContract                      = Training contract
 TrainingContracts                     = Training contracts
+WelcomeBooklet                        = Welcome booklet
+RulesOfProcedure                      = Rules of procedure
+FormationServiceMainCategory          = Main category of the training services
+FormationVariousServiceMainCategory   = Main category of the miscellaneous training services
+TrainingSessionTemplates              = Training session templates
+ConfigurationProgress                 = %s settings out of %s done
 Trainingsessions                      = training sessions
 TheTrainingsession                    = the training session
 OfTrainingsession                     = of training session
@@ -117,6 +126,7 @@ AttendantsFromContract                = Contract attendants
 TrainingSessionStartErrorMatchingDate = <strong> Error: consistency of course start dates. </strong><br> The start date of the contract is not equal to the start date of the first training session %s.
 TrainingSessionEndErrorMatchingDate   = <strong> Error: consistency of course end dates. </strong><br> The end date of the training contract is not equal to the end date of the last training session %s.
 TrainingSessionDurations              = Duration of training sessions
+TrainingSessionTimeSlots              = Training session time slots
 TrainingSessionStartHelp              = Start date of the first training session of the contract
 TrainingSessionEndHelp                = End date of the last training session of the contract
 TrainingSessionTypeHelp               = Type of training session linked to the contract
@@ -127,6 +137,12 @@ TrainingSessionDurationErrorMatching  = <strong> Error: consistency of training 
 NoCertificateBecauseAbsent            = No certificate was generated for <b> %s %s </b> because it was absent from at least one session.
 DownloadPDFs                          = Download PDFs
 NoPDFForSelectedTrainingsessions      = No PDF has been generated for the selected training sessions.
+SendSignatureEmails                   = Send the signature emails
+ConfirmSendSignatureEmails            = Send its signature email to each attendant who has not signed yet, in the %s selected sessions? Only the validated sessions, templates aside, are concerned; the absent attendants get nothing.
+SignatureEmailsSent                   = %s signature email(s) sent
+SignatureEmailsNothingToSend          = No signature email to send: the attendants of the selected sessions have signed or are absent
+SignatureEmailsSessionsSkipped        = %s session(s) skipped: only the validated sessions, templates aside, are signed
+SignatureEmailsNoEmail                = Without an email address, nothing was sent to: %s
 ODTDocumentsNotConvertedToPDF         = %s ODT document(s) could not be converted to PDF and are missing from the ZIP. Check the ODT to PDF conversion setup (LibreOffice).
 SessionsWithoutAttendantsNotValidated = Not validated, each role needs at least one attendant: %s
 
@@ -238,6 +254,7 @@ DefineSessionTrainerResponsible   = You must define the session training respons
 SurveyReminderCronLabel               = Reminder of the unanswered satisfaction surveys
 SurveyReminderCronComment             = Sends the survey link again to the attendants who did not answer it yet, every DOLIMEET_SATISFACTION_SURVEY_REMINDER_DELAY days and at most DOLIMEET_SATISFACTION_SURVEY_REMINDER_MAX times
 SurveyReminderDigiQualiRequired       = DigiQuali 1.11.0 or higher is required to remind the surveys
+DigiQualiForSatisfactionSurveys       = For an automated management of the satisfaction surveys (surveys sent to the attendants of the training sessions, reminders, answers), you can install the DigiQuali module, version 1.11.0 or higher: %s.
 SurveyReminderNoSheetConfigured       = No satisfaction survey sheet is configured, there is nothing to remind
 SurveyReminderNothingToSend           = No survey to remind
 SurveyReminderResult                  = %d reminder(s) sent, %d skipped
@@ -278,6 +295,18 @@ ContractPayment                       = Payment
 #
 
 # Data
+PublicAddContact            = Trainee registration
+PublicAddContactLink        = Trainee registration link
+PublicAddContactClosed      = Online trainee registration is closed. Contact your training organisation.
+PublicContactTrainingSessions = Training sessions
+NoTrainingSessionPlannedYet = The dates of the sessions are not set yet.
+DateToBeDefined             = Date to be defined
+ShowOtherTrainingSessions   = Show the %s other sessions
+RegisteredTrainees          = Registered trainees
+NoTraineeRegisteredYet      = No trainee registered yet.
+AddTraineeRow               = Add a trainee
+ContactsAdded               = Contacts added
+ContactsAlreadyAdded        = Contacts already added
 PublicAddContactInvalidLink = This link is not valid or no longer valid. Ask your training organisation for a new link.
 
 #
@@ -292,3 +321,69 @@ ErrorFormationServiceNoModelSession  = Error: no template session is linked to t
 ErrorTrainingContractAlreadyCreatedFromPropal = Error: the training contract %s has already been created from this proposal. A second one is not created; open that contract, or delete it first to create a new one.
 ErrorFormationTrainingConfigMissing  = Error: the training configuration is incomplete (main training service category and/or training session templates project are not set).<br><a href="%s">Please click here to open the configuration page</a>
 ErrorFormationVariousCategoryMissing = Error: the training configuration is incomplete (the main category of miscellaneous training services is not set).<br><a href="%s">Please click here to open the configuration page</a>
+ExampleFormationService              = Example training service
+ExampleFormationServiceHelp          = Creates a first training service, tagged with the main category of the training services. Its description lists what the programme of a training has to state: complete it, then add the template sessions from its DoliMeet tab.
+CreateExampleFormationService        = Create the example training service
+ExampleFormationServiceLabel         = Example training - 7 hours
+ExampleFormationServiceDescription   = <p>Example service created by DoliMeet: replace each point with the content of your training. The programme handed to the trainees has to state them.</p><ul><li><strong>Learning objectives</strong>: what the trainee will be able to do at the end of the training, with action verbs.</li><li><strong>Audience and prerequisites</strong>: who the training is for, knowledge or equipment needed.</li><li><strong>Duration and terms</strong>: duration in hours, on site or remote, in-company or inter-company, access lead time.</li><li><strong>Programme</strong>: outline per half day; one DoliMeet template session per half day (DoliMeet tab of the service).</li><li><strong>Teaching methods and resources</strong>: theory, exercises, documents handed out.</li><li><strong>Assessment</strong>: quiz, role play, certificate, satisfaction survey.</li><li><strong>Accessibility</strong>: disability contact and possible adaptations.</li><li><strong>Trainer</strong>: qualification of the trainer.</li><li><strong>Price</strong>: price per trainee or per group.</li></ul>
+ExampleFormationServiceCreated       = Example training service created: %s
+ExampleFormationServiceExists        = The example training service already exists
+ExampleFormationServiceNeedsCategory = First choose the main category of the training services: the example service is tagged with it
+
+# Training programme (#1071)
+ProgrammeFormationPDF               = Training programme (Qualiopi)
+TrainingProgramme                   = Training programme
+ProgSepGeneral                      = Programme: general information
+ProgSepLogistics                    = Programme: logistics and pricing
+ProgSepPedagogy                     = Programme: objectives and audience
+ProgSepModalities                   = Programme: methods, assessment and accessibility
+ProgSubtitle                        = Programme: subtitle
+ProgHighlight                       = Programme: highlight notice
+ProgActionType                      = Programme: action type
+ProgModality                        = Programme: delivery modality
+ProgRncpCode                        = Programme: RNCP / RS code
+ProgLocation                        = Programme: location
+ProgLocationDetail                  = Programme: location details
+ProgAccessDelay                     = Programme: access lead time
+ProgAccessDelayDetail               = Programme: access lead time details
+ProgMinTrainees                     = Programme: minimum trainees
+ProgMaxTrainees                     = Programme: maximum trainees
+ProgPriceDetail                     = Programme: pricing details
+ProgObjective                       = Programme: training objective
+ProgOperationalObjectives           = Programme: operational objectives
+ProgOperationalObjectivesHelp       = One objective per line or bullet point, starting with "Be able to..."
+ProgTargetAudience                  = Programme: target audience
+ProgPrerequisites                   = Programme: prerequisites
+ProgPositioning                     = Programme: entry positioning
+ProgRegistration                    = Programme: registration modalities
+ProgFunding                         = Programme: available funding
+ProgMethods                         = Programme: teaching methods and resources
+ProgEvaluation                      = Programme: evaluation and validation
+ProgValidationThreshold             = Programme: assessment pass threshold (%)
+ProgValidationThresholdHelp         = Minimum score in % to validate skills (0 to 100)
+ProgAccessibility                   = Programme: accessibility
+ProgTrainer                         = Programme: trainer
+ProgVersion                         = Programme: version
+ProgErrorNoTemplateSession          = Programme: no template session for this service, the schedule will be empty
+ProgErrorDurationMismatch           = Programme: total duration of template sessions (%s) differs from service duration (%s)
+ProgErrorTrainees                   = Programme: minimum trainees (%s) greater than maximum (%s)
+ProgErrorThreshold                  = Programme: validation threshold outside 0 to 100 (%s)
+ProgErrorMissingFields              = Programme generated with empty Qualiopi fields: %s
+ProgMissingField                    = Missing field: %s
+ProgErrorTooManyPages               = Programme spans %s pages: model allows up to %s pages, please shorten contents
+ProgConfigureTypologyBtn            = Configure typology and PDF
+ProgTypologyStatusTitle             = "Formation service (Qualiopi)" typology
+ProgSchemasModuleStatus             = Schemas (Typologies) module
+ProgSchemasFallbackMode             = Disabled (product extrafields fallback mode)
+ProgTypologyUuid                    = Schema universal identifier (UUID)
+ProgReinstallTypologyBtn            = Install / update typology and PDF model
+ProgLinkExistingServicesBtn         = Link and prefill existing formation services
+ProgSchemaInstalled                 = "Formation service (Qualiopi)" typology installed / updated (schema #%s).
+ProgFallbackInstalled               = PDF model and product extrafields installed (without Schemas module).
+ProgInstallError                    = Error installing the training programme schema.
+ProgExistingServicesLinked          = %s formation service(s) linked and prefilled.
+ProgPdfAppearanceTitle              = Programme PDF appearance and footer notice
+ProgColorPrimary                    = Primary colour
+ProgColorAccent                     = Accent colour
+ProgComplaintText                   = Complaint notice (footer)
+ProgBackToModuleSetup               = Back to module setup
