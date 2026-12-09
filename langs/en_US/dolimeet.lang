@@ -295,6 +295,17 @@ ContractPayment                       = Payment
 #
 
 # Data
+PublicAddContact            = Trainee registration
+PublicAddContactLink        = Trainee registration link
+PublicAddContactClosed      = Online trainee registration is closed. Contact your training organisation.
+RegisteredTrainees          = Registered trainees
+NoTraineeRegisteredYet      = No trainee registered yet.
+AddTrainees                 = Add trainees
+AddTraineeRow               = Add a trainee
+RemoveTraineeRow            = Remove this row
+SaveTrainees                = Save
+ContactsAdded               = Contacts added
+ContactsAlreadyAdded        = Contacts already added
 PublicAddContactInvalidLink = This link is not valid or no longer valid. Ask your training organisation for a new link.
 
 #

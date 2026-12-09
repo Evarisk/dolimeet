@@ -57,29 +57,28 @@ window.dolimeet.publicContact.event = function initializeEvents() {
 };
 
 /**
- * Add contact row
+ * Add contact row: a copy of the first row, emptied, so that it keeps the fields and the translated texts of the page
  *
  * @since   21.0.0
- * @version 21.0.0
+ * @version 23.3.0
  *
  * @return {void}
  */
 window.dolimeet.publicContact.addContactRow = function addContactRow() {
-  const newRow = `
-    <div class="contact-row">
-        <input type="text" class="firstname" name="firstname[]" placeholder="Prénom" required>
-        <input type="text" class="lastname" name="lastname[]" placeholder="Nom" required>
-        <input type="email" class="email" name="email[]" placeholder="Email" required>
-        <button type="button" class="wpeo-button button-grey remove-btn"><i class="fas fa-times"></i></button>
-    </div>`;
-  $('#contactsList').append(newRow);
+  const $newRow = $('#contactsList .contact-row').first().clone();
+
+  $newRow.find('input').val('');
+  $('#contactsList').append($newRow);
+  $newRow.find('input').first().trigger('focus');
+
+  window.dolimeet.publicContact.updateButtonState();
 };
 
 /**
- * Remove contact row
+ * Remove contact row, the last one stays
  *
  * @since   21.0.0
- * @version 21.0.0
+ * @version 23.3.0
  *
  * @return {void}
  */
@@ -89,16 +88,16 @@ window.dolimeet.publicContact.removeContactRow = function removeContactRow() {
 
   if ($contactRow.length > 1) {
     $this.closest('.contact-row').remove();
+    window.dolimeet.publicContact.updateButtonState();
   }
 };
 
 /**
- * Update modal risk assessment add/update button state for a given modal.
+ * Enable the save button once every row has its first name, last name and email
  *
  * @since   21.3.0
- * @version 21.3.0
+ * @version 23.3.0
  *
- * @param  {jQuery} $modal The jQuery object of the modal to target.
  * @return {void}
  */
 window.dolimeet.publicContact.updateButtonState = function updateButtonState() {
