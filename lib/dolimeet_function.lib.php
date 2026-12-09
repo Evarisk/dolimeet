@@ -401,6 +401,20 @@ function dolimeet_get_public_contact_short_url(CommonObject $contract, User $use
 }
 
 /**
+ * Duration read by a person, in hours: 3h, 3h30, 14h
+ *
+ * @param  int    $seconds Duration in seconds
+ * @return string          Duration, the minutes only when there are some
+ */
+function dolimeet_format_duration(int $seconds): string
+{
+    $hours   = intdiv(max($seconds, 0), 3600);
+    $minutes = intdiv(max($seconds, 0) % 3600, 60);
+
+    return $hours . 'h' . ($minutes > 0 ? sprintf('%02d', $minutes) : '');
+}
+
+/**
  * Reference of a training contract already created from one of these proposals, other than the given contract
  *
  * A training contract is the one with a training session type (extrafield trainingsession_type). Its link to the
