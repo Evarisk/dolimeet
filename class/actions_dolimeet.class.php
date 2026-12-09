@@ -1251,7 +1251,7 @@ class ActionsDolimeet
      */
     public function moreHtmlStatus(array $parameters, CommonObject $object): int
     {
-        global $langs;
+        global $langs, $user;
 
         if (preg_match('/contractcard|contractcontactcard/', $parameters['context'])) {
             if (!empty($object->array_options['options_trainingsession_type'])) {
@@ -1339,10 +1339,12 @@ class ActionsDolimeet
                 if (getDolGlobalInt('DOLIMEET_CONTACT_PUBLIC_INTERFACE_ENABLED') > 0) {
                     require_once __DIR__ . '/../lib/dolimeet_function.lib.php';
 
-                    // The link is copied and sent to the customer: it carries its own key, never the session token of the user
-                    $publicContactUrl = dolimeet_get_public_contact_url($object);
+                    // The link is copied and sent to the customer: it carries its own key, never the session token of the user.
+                    // The short one, as the full one ends with a key of 64 characters
+                    $publicContactUrl = dolimeet_get_public_contact_short_url($object, $user);
                     if ($publicContactUrl !== '') {
-                        $moreHtmlStatus .= '<a href="' . dol_escape_htmltag($publicContactUrl) . '" target="_blank" rel="noopener" class="butAction no-load">Interface Publique</a>';
+                        $moreHtmlStatus .= '<a href="' . dol_escape_htmltag($publicContactUrl) . '" target="_blank" rel="noopener" class="butAction no-load" title="' . dol_escape_htmltag($publicContactUrl) . '">' . $langs->trans('PublicAddContactLink') . '</a>';
+                        $moreHtmlStatus .= showValueWithClipboardCPButton($publicContactUrl, 0, 'none');
                     }
                 }
 
