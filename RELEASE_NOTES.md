@@ -1,6 +1,6 @@
 # [DoliMeet] [23.3.0] - Lien court d'inscription des stagiaires - Programme de formation Qualiopi en PDF
 
-Description : Le client inscrit lui-même ses stagiaires par un lien court, depuis une page refaite pour le téléphone, et chaque service de formation sort son programme Qualiopi en PDF, déroulé et programme compris. La feuille de présence couvre la journée entière, les mails de signature partent en masse depuis les listes de sessions, et la configuration du module guide pas à pas.
+Description : Le client inscrit lui-même ses stagiaires par un lien court, sur une page qui récapitule les sessions de la formation, et chaque service de formation sort son programme Qualiopi en PDF, déroulé et programme compris. La feuille de présence couvre la journée entière, les mails de signature partent en masse depuis les listes de sessions, et la configuration du module guide pas à pas.
 
 **Cette version demande Saturne 23.13.0 ou supérieur.**
 
@@ -10,12 +10,17 @@ Description : Le client inscrit lui-même ses stagiaires par un lien court, depu
 
 * Sur la fiche d'un contrat de formation, le bouton **Interface Publique** devient **Lien d'inscription des stagiaires** et donne un lien court, à copier d'un clic avec l'icône voisine, au lieu d'une adresse qui se terminait par une clé de 64 caractères. Le lien court est créé une fois pour le contrat, puis reste le même.
 * La variable `__DOLIMEET_PUBLIC_INTERFACE_CONTACT_URL__` des modèles donne ce même lien court.
-* La page d'inscription est refaite aux couleurs de Saturne et se lit sur téléphone : le client et la convention en tête, les stagiaires déjà inscrits avec leur nombre, pour ne saisir personne deux fois, puis une ligne par nouveau stagiaire (prénom, nom, e-mail), le bouton **Ajouter un stagiaire**, une croix pour retirer une ligne et **Enregistrer**.
+* La page d'inscription est refaite aux couleurs de Saturne, sur ordinateur comme sur téléphone. En tête : le nom de la formation (titre du projet du contrat), la convention, le client, la durée totale et le lieu.
+* Au-dessus des stagiaires, les **sessions de la formation** : date, horaire, nom, durée et formateur de chacune. Au-delà de trois sessions, le bouton « Voir les N autres sessions » affiche les suivantes.
+* Les **stagiaires déjà inscrits** sont présentés en tableau (prénom, nom, e-mail), avec leur nombre, pour ne saisir personne deux fois. Dessous, une ligne de saisie (prénom, nom, e-mail) et le bouton **Ajouter** en bout de ligne, actif une fois la ligne remplie.
+* Les heures des sessions s'affichent dans le fuseau horaire du visiteur, comme dans Dolibarr.
 * Quand l'inscription en ligne est coupée dans les réglages, la page l'annonce clairement : « L'inscription en ligne des stagiaires est fermée. Contactez votre organisme de formation. » Elle affichait auparavant un message sans rapport.
 
 <img src="https://raw.githubusercontent.com/nicolas-eoxia/dolimeet/refs/heads/assets/release-23.3.0/lien-inscription-contrat.png" alt="Fiche du contrat de formation CT2612-0531 du client Atelier Verdier : pastilles 1 formateur et 2 stagiaires, bouton violet « Lien d'inscription des stagiaires » et icône pour copier le lien">
 
-<img src="https://raw.githubusercontent.com/nicolas-eoxia/dolimeet/refs/heads/assets/release-23.3.0/inscription-stagiaires-mobile.png" alt="Page d'inscription sur téléphone : Atelier Verdier, convention de formation CT2612-0531, 2 stagiaires inscrits (Romain Fleury, Léa Vasseur), formulaire Prénom, Nom, Email, bouton « Ajouter un stagiaire » et Enregistrer grisé" width="32%"> <img src="https://raw.githubusercontent.com/nicolas-eoxia/dolimeet/refs/heads/assets/release-23.3.0/inscription-stagiaires-saisie-mobile.png" alt="La même page après la saisie d'Anaïs Poulain et de son e-mail : le bouton Enregistrer devient actif" width="32%">
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/dolimeet/refs/heads/assets/release-23.3.0/inscription-stagiaires.png" alt="Page d'inscription sur ordinateur : convention CT2612-0531, Atelier Verdier, durée totale 7h, lieu Atelier Verdier à Lyon ; deux sessions du mardi 12 janvier 2027, 09:00 - 12:00 (3h) et 14:00 - 18:00 (4h), avec leur formateur ; tableau des 2 stagiaires inscrits, Romain Fleury et Léa Vasseur ; ligne de saisie remplie pour Anaïs Poulain et bouton Ajouter actif">
+
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/dolimeet/refs/heads/assets/release-23.3.0/inscription-stagiaires-mobile.png" alt="Page d'inscription sur téléphone : les deux sessions du 12 janvier 2027 avec date, horaire et formateur l'un sous l'autre, 2 stagiaires inscrits (Romain Fleury, Léa Vasseur), champs Prénom, Nom, Email et bouton Ajouter grisé" width="32%"> <img src="https://raw.githubusercontent.com/nicolas-eoxia/dolimeet/refs/heads/assets/release-23.3.0/inscription-stagiaires-saisie-mobile.png" alt="La même page sur téléphone après la saisie d'Anaïs Poulain et de son e-mail : le bouton Ajouter devient actif" width="32%">
 
 ### Programme de formation Qualiopi en PDF
 
@@ -96,6 +101,9 @@ Description : Le client inscrit lui-même ses stagiaires par un lien court, depu
 
 ## Comparaison des versions [23.2.4](https://github.com/Evarisk/dolimeet/compare/23.2.4...23.3.0) et 23.3.0
 
+* [#1082] [Public] fix: heures des sessions dans le fuseau du navigateur, comme le back-office [`8777bfd0`](https://github.com/Evarisk/dolimeet/commit/8777bfd0)
+* [#1080] [Public] fix: date, horaire et formateur des sessions alignés en colonnes [`6032fb2a`](https://github.com/Evarisk/dolimeet/commit/6032fb2a)
+* [#1077] [Public] feat: récapitulatif des sessions et tableau des stagiaires sur la page d'inscription [`25e4269e`](https://github.com/Evarisk/dolimeet/commit/25e4269e)
 * [#1075] [Contrat] feat: lien court Saturne pour l'inscription des stagiaires [`a58734f8`](https://github.com/Evarisk/dolimeet/commit/a58734f8)
 * [#1075] [Public] fix: page d'inscription des stagiaires dans la DA Saturne [`c3ea33da`](https://github.com/Evarisk/dolimeet/commit/c3ea33da)
 * [#1073] [Document] fix: generate session documents and the completion certificate at every status [`6e12f082`](https://github.com/Evarisk/dolimeet/commit/6e12f082)
