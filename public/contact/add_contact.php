@@ -233,7 +233,9 @@ $session  = new Session($db);
 $sessions = $session->fetchAll('ASC', 'date_start', 0, 0, ['customsql' => 't.fk_contrat = ' . ((int) $object->id) . " AND t.type = 'trainingsession' AND t.model = 0 AND t.status >= 0"]);
 $sessions = is_array($sessions) ? $sessions : [];
 
-// No browser time zone on a public page: the one of the users if the instance sets it, otherwise the one of the server
+// The back office shows the dates in the time zone of the browser of the user (tzuserrel). A public page has no user:
+// the browser writes them again in its own time zone from their timestamps (js/modules/publicContact.js), these ones
+// are only the text without JS, in the time zone of the users if the instance sets it, otherwise the one of the server
 $dateTz = getDolGlobalString('MAIN_DOLIBARR_USER_TIMEZONE') ? 'tzuserrel' : 'tzserver';
 
 // Sessions shown before the "show more" button, so that a long training does not push the form down the page
@@ -270,6 +272,8 @@ foreach ($sessions as $trainingSession) {
 
     $totalDuration += (int) $trainingSession->duration;
     $sessionRows[]  = [
+        'start'    => $dateStart,
+        'end'      => $dateEnd,
         'label'    => (string) $trainingSession->label,
         'day'      => $dateStart > 0 ? dol_print_date($dateStart, '%d', $dateTz) : '',
         'month'    => $dateStart > 0 ? dol_print_date($dateStart, '%b', $dateTz) : '',
@@ -322,9 +326,10 @@ saturne_header(0, '', $title, '', '', 0, 0, [], [], '', 'page-public-card page-p
                     <div class="public-contact__empty"><?php echo $langs->trans('NoTrainingSessionPlannedYet'); ?></div>
                 <?php else : ?>
                     <?php // Columns shared by all the rows (grid of the list): date, hours and trainer one under the other ?>
-                    <ul class="public-contact__sessions">
+                    <?php // Timestamps of each session: the browser writes the dates and hours again in its time zone ?>
+                    <ul class="public-contact__sessions" data-date-from-to="<?php echo dol_escape_htmltag($langs->transnoentities('DateFromTo', '%s', '%s')); ?>">
                         <?php foreach ($sessionRows as $sessionIndex => $sessionRow) : ?>
-                            <li class="public-contact__session<?php echo $sessionIndex >= $sessionsShownCount ? ' public-contact__session--more' : ''; ?>">
+                            <li class="public-contact__session<?php echo $sessionIndex >= $sessionsShownCount ? ' public-contact__session--more' : ''; ?>" data-start="<?php echo $sessionRow['start']; ?>" data-end="<?php echo $sessionRow['end']; ?>">
                                 <span class="public-contact__session-date">
                                     <?php if ($sessionRow['day'] !== '') : ?>
                                         <span class="public-contact__session-day"><?php echo $sessionRow['day']; ?></span>
@@ -334,9 +339,9 @@ saturne_header(0, '', $title, '', '', 0, 0, [], [], '', 'page-public-card page-p
                                     <?php endif; ?>
                                 </span>
                                 <span class="public-contact__session-label"><?php echo dol_escape_htmltag($sessionRow['label']); ?></span>
-                                <span class="public-contact__session-info public-contact__session-when"><i class="far fa-calendar-alt pictofixedwidth"></i><?php echo $sessionRow['date']; ?></span>
+                                <span class="public-contact__session-info public-contact__session-when"><i class="far fa-calendar-alt pictofixedwidth"></i><span class="public-contact__session-when-text"><?php echo $sessionRow['date']; ?></span></span>
                                 <?php if ($sessionRow['hours'] !== '') : ?>
-                                    <span class="public-contact__session-info public-contact__session-hours"><i class="far fa-clock pictofixedwidth"></i><?php echo $sessionRow['hours']; ?></span>
+                                    <span class="public-contact__session-info public-contact__session-hours"><i class="far fa-clock pictofixedwidth"></i><span class="public-contact__session-hours-text"><?php echo $sessionRow['hours']; ?></span></span>
                                 <?php endif; ?>
                                 <?php if (!empty($sessionRow['trainers'])) : ?>
                                     <span class="public-contact__session-info public-contact__session-trainer"><i class="fas fa-chalkboard-teacher pictofixedwidth"></i><?php echo $langs->trans('SessionTrainer') . ' : ' . dol_escape_htmltag(implode(', ', $sessionRow['trainers'])); ?></span>
