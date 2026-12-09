@@ -246,12 +246,18 @@ foreach ($sessions as $trainingSession) {
     $dateStart = (int) $trainingSession->date_start;
     $dateEnd   = (int) $trainingSession->date_end;
 
-    if ($dateStart <= 0) {
-        $when = $langs->trans('DateToBeDefined');
-    } elseif ($dateEnd > 0 && dol_print_date($dateStart, 'dayrfc', $dateTz) !== dol_print_date($dateEnd, 'dayrfc', $dateTz)) {
-        $when = $langs->trans('DateFromTo', dol_print_date($dateStart, 'dayhour', $dateTz), dol_print_date($dateEnd, 'dayhour', $dateTz));
-    } else {
-        $when = dol_print_date($dateStart, '%A %d %B %Y', $dateTz) . ' · ' . dol_print_date($dateStart, 'hour', $dateTz) . ($dateEnd > 0 ? ' - ' . dol_print_date($dateEnd, 'hour', $dateTz) : '');
+    // Date and hours apart, each in its column: from one day to another for a session over several days
+    $date  = $langs->trans('DateToBeDefined');
+    $hours = '';
+    if ($dateStart > 0) {
+        $date  = dol_print_date($dateStart, '%A %d %B %Y', $dateTz);
+        $hours = dol_print_date($dateStart, 'hour', $dateTz);
+        if ($dateEnd > 0) {
+            if (dol_print_date($dateStart, 'dayrfc', $dateTz) !== dol_print_date($dateEnd, 'dayrfc', $dateTz)) {
+                $date = $langs->trans('DateFromTo', $date, dol_print_date($dateEnd, '%A %d %B %Y', $dateTz));
+            }
+            $hours .= ' - ' . dol_print_date($dateEnd, 'hour', $dateTz);
+        }
     }
 
     $trainerNames = [];
@@ -267,7 +273,8 @@ foreach ($sessions as $trainingSession) {
         'label'    => (string) $trainingSession->label,
         'day'      => $dateStart > 0 ? dol_print_date($dateStart, '%d', $dateTz) : '',
         'month'    => $dateStart > 0 ? dol_print_date($dateStart, '%b', $dateTz) : '',
-        'when'     => $when,
+        'date'     => $date,
+        'hours'    => $hours,
         'duration' => (int) $trainingSession->duration > 0 ? dolimeet_format_duration((int) $trainingSession->duration) : '',
         'trainers' => $trainerNames
     ];
@@ -314,6 +321,7 @@ saturne_header(0, '', $title, '', '', 0, 0, [], [], '', 'page-public-card page-p
                 <?php if (empty($sessionRows)) : ?>
                     <div class="public-contact__empty"><?php echo $langs->trans('NoTrainingSessionPlannedYet'); ?></div>
                 <?php else : ?>
+                    <?php // Columns shared by all the rows (grid of the list): date, hours and trainer one under the other ?>
                     <ul class="public-contact__sessions">
                         <?php foreach ($sessionRows as $sessionIndex => $sessionRow) : ?>
                             <li class="public-contact__session<?php echo $sessionIndex >= $sessionsShownCount ? ' public-contact__session--more' : ''; ?>">
@@ -325,15 +333,14 @@ saturne_header(0, '', $title, '', '', 0, 0, [], [], '', 'page-public-card page-p
                                         <i class="far fa-calendar"></i>
                                     <?php endif; ?>
                                 </span>
-                                <span class="public-contact__session-content">
-                                    <span class="public-contact__session-label"><?php echo dol_escape_htmltag($sessionRow['label']); ?></span>
-                                    <span class="public-contact__session-meta">
-                                        <span><?php echo $sessionRow['when']; ?></span>
-                                        <?php if (!empty($sessionRow['trainers'])) : ?>
-                                            <span><i class="fas fa-chalkboard-teacher pictofixedwidth"></i><?php echo $langs->trans('SessionTrainer') . ' : ' . dol_escape_htmltag(implode(', ', $sessionRow['trainers'])); ?></span>
-                                        <?php endif; ?>
-                                    </span>
-                                </span>
+                                <span class="public-contact__session-label"><?php echo dol_escape_htmltag($sessionRow['label']); ?></span>
+                                <span class="public-contact__session-info public-contact__session-when"><i class="far fa-calendar-alt pictofixedwidth"></i><?php echo $sessionRow['date']; ?></span>
+                                <?php if ($sessionRow['hours'] !== '') : ?>
+                                    <span class="public-contact__session-info public-contact__session-hours"><i class="far fa-clock pictofixedwidth"></i><?php echo $sessionRow['hours']; ?></span>
+                                <?php endif; ?>
+                                <?php if (!empty($sessionRow['trainers'])) : ?>
+                                    <span class="public-contact__session-info public-contact__session-trainer"><i class="fas fa-chalkboard-teacher pictofixedwidth"></i><?php echo $langs->trans('SessionTrainer') . ' : ' . dol_escape_htmltag(implode(', ', $sessionRow['trainers'])); ?></span>
+                                <?php endif; ?>
                                 <?php if ($sessionRow['duration'] !== '') : ?>
                                     <span class="public-contact__session-duration"><?php echo $sessionRow['duration']; ?></span>
                                 <?php endif; ?>
