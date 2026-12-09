@@ -56,7 +56,11 @@ if (file_exists('../../dolimeet.main.inc.php')) {
 require_once DOL_DOCUMENT_ROOT . '/contrat/class/contrat.class.php';
 require_once DOL_DOCUMENT_ROOT . '/contact/class/contact.class.php';
 
+// Load Saturne libraries
+dol_include_once('/saturne/class/saturnesignature.class.php');
+
 // Load DoliMeet libraries
+require_once __DIR__ . '/../../class/session.class.php';
 require_once __DIR__ . '/../../lib/dolimeet_function.lib.php';
 
 // Global variables definitions
@@ -224,27 +228,90 @@ $conf->dol_hide_leftmenu = 1;
 $trainees = $object->liste_contact(-1, 'external', 0, 'TRAINEE');
 $trainees = is_array($trainees) ? $trainees : [];
 
+// Sessions of the contract, recalled above the trainees: the customer sees what they register them for
+$session  = new Session($db);
+$sessions = $session->fetchAll('ASC', 'date_start', 0, 0, ['customsql' => 't.fk_contrat = ' . ((int) $object->id) . " AND t.type = 'trainingsession' AND t.model = 0 AND t.status >= 0"]);
+$sessions = is_array($sessions) ? $sessions : [];
+
+// The back office shows the dates in the time zone of the browser of the user (tzuserrel). A public page has no user:
+// the browser writes them again in its own time zone from their timestamps (js/modules/publicContact.js), these ones
+// are only the text without JS, in the time zone of the users if the instance sets it, otherwise the one of the server
+$dateTz = getDolGlobalString('MAIN_DOLIBARR_USER_TIMEZONE') ? 'tzuserrel' : 'tzserver';
+
+// Sessions shown before the "show more" button, so that a long training does not push the form down the page
+$sessionsShownCount = 3;
+
+$signatory     = new SaturneSignature($db, 'dolimeet', 'trainingsession');
+$sessionRows   = [];
+$totalDuration = 0;
+foreach ($sessions as $trainingSession) {
+    $dateStart = (int) $trainingSession->date_start;
+    $dateEnd   = (int) $trainingSession->date_end;
+
+    // Date and hours apart, each in its column: from one day to another for a session over several days
+    $date  = $langs->trans('DateToBeDefined');
+    $hours = '';
+    if ($dateStart > 0) {
+        $date  = dol_print_date($dateStart, '%A %d %B %Y', $dateTz);
+        $hours = dol_print_date($dateStart, 'hour', $dateTz);
+        if ($dateEnd > 0) {
+            if (dol_print_date($dateStart, 'dayrfc', $dateTz) !== dol_print_date($dateEnd, 'dayrfc', $dateTz)) {
+                $date = $langs->trans('DateFromTo', $date, dol_print_date($dateEnd, '%A %d %B %Y', $dateTz));
+            }
+            $hours .= ' - ' . dol_print_date($dateEnd, 'hour', $dateTz);
+        }
+    }
+
+    $trainerNames = [];
+    $trainers     = $signatory->fetchSignatory('SessionTrainer', (int) $trainingSession->id, 'trainingsession');
+    if (is_array($trainers)) {
+        foreach ($trainers as $trainer) {
+            $trainerNames[] = trim($trainer->firstname . ' ' . $trainer->lastname);
+        }
+    }
+
+    $totalDuration += (int) $trainingSession->duration;
+    $sessionRows[]  = [
+        'start'    => $dateStart,
+        'end'      => $dateEnd,
+        'label'    => (string) $trainingSession->label,
+        'day'      => $dateStart > 0 ? dol_print_date($dateStart, '%d', $dateTz) : '',
+        'month'    => $dateStart > 0 ? dol_print_date($dateStart, '%b', $dateTz) : '',
+        'date'     => $date,
+        'hours'    => $hours,
+        'duration' => (int) $trainingSession->duration > 0 ? dolimeet_format_duration((int) $trainingSession->duration) : '',
+        'trainers' => $trainerNames
+    ];
+}
+
+$trainingLocation = trim((string) ($object->array_options['options_trainingsession_location'] ?? ''));
+
 $object->fetch_thirdparty();
 
-$contractLabel = $object->ref . ((is_object($object->project) && !empty($object->project->title)) ? ' - ' . $object->project->title : '');
+$trainingName = (is_object($object->project) && !empty($object->project->title)) ? (string) $object->project->title : '';
 
 saturne_header(0, '', $title, '', '', 0, 0, [], [], '', 'page-public-card page-public-contact'); ?>
 
 <div class="public-card__container" data-public-interface="true">
-    <div class="public-card__header wpeo-gridlayout grid-2 grid-gap-2">
+    <?php // One block: the page, the training, then its facts on one muted line ?>
+    <div class="public-card__header public-contact__header">
         <div class="header-information">
             <div class="information-title"><?php echo $langs->trans('PublicAddContact'); ?></div>
-            <?php if (is_object($object->thirdparty) && !empty($object->thirdparty->name)) : ?>
-                <div class="information-user"><?php echo dol_escape_htmltag($object->thirdparty->name); ?></div>
+            <?php if ($trainingName !== '') : ?>
+                <div class="public-contact__training"><?php echo dol_escape_htmltag($trainingName); ?></div>
             <?php endif; ?>
         </div>
-        <div class="header-objet">
-            <div class="objet-container">
-                <div class="objet-info">
-                    <div class="objet-type"><?php echo $langs->trans('TrainingContract'); ?></div>
-                    <div class="objet-label"><?php echo dol_escape_htmltag($contractLabel); ?></div>
-                </div>
-            </div>
+        <div class="public-contact__meta">
+            <span title="<?php echo dol_escape_htmltag($langs->transnoentities('TrainingContract')); ?>"><i class="fas fa-file-signature pictofixedwidth"></i><?php echo dol_escape_htmltag($object->ref); ?></span>
+            <?php if (is_object($object->thirdparty) && !empty($object->thirdparty->name)) : ?>
+                <span title="<?php echo dol_escape_htmltag($langs->transnoentities('ThirdParty')); ?>"><i class="fas fa-building pictofixedwidth"></i><?php echo dol_escape_htmltag($object->thirdparty->name); ?></span>
+            <?php endif; ?>
+            <?php if ($totalDuration > 0) : ?>
+                <span><i class="far fa-clock pictofixedwidth"></i><?php echo $langs->trans('TotalDuration') . ' : ' . dolimeet_format_duration($totalDuration); ?></span>
+            <?php endif; ?>
+            <?php if ($trainingLocation !== '') : ?>
+                <span title="<?php echo dol_escape_htmltag($langs->transnoentities('TrainingSessionLocation')); ?>"><i class="fas fa-map-marker-alt pictofixedwidth"></i><?php echo dol_escape_htmltag($trainingLocation); ?></span>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -252,35 +319,76 @@ saturne_header(0, '', $title, '', '', 0, 0, [], [], '', 'page-public-card page-p
         <div class="public-card__content public-contact">
             <div class="public-contact__section">
                 <div class="public-contact__title">
-                    <?php echo $langs->trans('RegisteredTrainees'); ?>
-                    <span class="public-contact__count"><?php echo count($trainees); ?></span>
+                    <?php echo $langs->trans('PublicContactTrainingSessions'); ?>
+                    <span class="public-contact__count"><?php echo count($sessionRows); ?></span>
                 </div>
-                <?php if (empty($trainees)) : ?>
-                    <div class="public-contact__empty"><?php echo $langs->trans('NoTraineeRegisteredYet'); ?></div>
+                <?php if (empty($sessionRows)) : ?>
+                    <div class="public-contact__empty"><?php echo $langs->trans('NoTrainingSessionPlannedYet'); ?></div>
                 <?php else : ?>
-                    <ul class="public-contact__trainees">
-                        <?php foreach ($trainees as $trainee) : ?>
-                            <li class="public-contact__trainee">
-                                <span class="public-contact__initials"><?php echo dol_escape_htmltag(dol_strtoupper(dol_substr((string) $trainee['firstname'], 0, 1) . dol_substr((string) $trainee['lastname'], 0, 1))); ?></span>
-                                <span class="public-contact__name"><?php echo dol_escape_htmltag($trainee['firstname'] . ' ' . $trainee['lastname']); ?></span>
-                                <span class="public-contact__email"><?php echo dol_escape_htmltag((string) $trainee['email']); ?></span>
+                    <?php // Columns shared by all the rows (grid of the list): date, hours and trainer one under the other ?>
+                    <?php // Timestamps of each session: the browser writes the dates and hours again in its time zone ?>
+                    <ul class="public-contact__sessions" data-date-from-to="<?php echo dol_escape_htmltag($langs->transnoentities('DateFromTo', '%s', '%s')); ?>">
+                        <?php foreach ($sessionRows as $sessionIndex => $sessionRow) : ?>
+                            <li class="public-contact__session<?php echo $sessionIndex >= $sessionsShownCount ? ' public-contact__session--more' : ''; ?>" data-start="<?php echo $sessionRow['start']; ?>" data-end="<?php echo $sessionRow['end']; ?>">
+                                <span class="public-contact__session-date">
+                                    <?php if ($sessionRow['day'] !== '') : ?>
+                                        <span class="public-contact__session-day"><?php echo $sessionRow['day']; ?></span>
+                                        <span class="public-contact__session-month"><?php echo $sessionRow['month']; ?></span>
+                                    <?php else : ?>
+                                        <i class="far fa-calendar"></i>
+                                    <?php endif; ?>
+                                </span>
+                                <span class="public-contact__session-label"><?php echo dol_escape_htmltag($sessionRow['label']); ?></span>
+                                <span class="public-contact__session-info public-contact__session-when"><i class="far fa-calendar-alt pictofixedwidth"></i><span class="public-contact__session-when-text"><?php echo $sessionRow['date']; ?></span></span>
+                                <?php if ($sessionRow['hours'] !== '') : ?>
+                                    <span class="public-contact__session-info public-contact__session-hours"><i class="far fa-clock pictofixedwidth"></i><span class="public-contact__session-hours-text"><?php echo $sessionRow['hours']; ?></span></span>
+                                <?php endif; ?>
+                                <?php if (!empty($sessionRow['trainers'])) : ?>
+                                    <span class="public-contact__session-info public-contact__session-trainer"><i class="fas fa-chalkboard-teacher pictofixedwidth"></i><?php echo $langs->trans('SessionTrainer') . ' : ' . dol_escape_htmltag(implode(', ', $sessionRow['trainers'])); ?></span>
+                                <?php endif; ?>
+                                <?php if ($sessionRow['duration'] !== '') : ?>
+                                    <span class="public-contact__session-duration"><?php echo $sessionRow['duration']; ?></span>
+                                <?php endif; ?>
                             </li>
                         <?php endforeach; ?>
                     </ul>
+                    <?php if (count($sessionRows) > $sessionsShownCount) : ?>
+                        <button type="button" class="wpeo-button button-transparent no-load public-contact__more"><i class="fas fa-chevron-down pictofixedwidth"></i><?php echo $langs->trans('ShowOtherTrainingSessions', count($sessionRows) - $sessionsShownCount); ?></button>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
 
-            <form id="contactsForm" class="wpeo-form public-contact__section" method="POST" action="<?php echo dol_escape_htmltag($pageUrl); ?>">
-                <input type="hidden" name="token" value="<?php echo newToken(); ?>">
-                <input type="hidden" name="action" value="add_contact">
-
-                <div class="public-contact__title"><?php echo $langs->trans('AddTrainees'); ?></div>
-                <div class="public-contact__labels" aria-hidden="true">
-                    <span class="form-label"><?php echo $langs->trans('FirstName'); ?></span>
-                    <span class="form-label"><?php echo $langs->trans('LastName'); ?></span>
-                    <span class="form-label"><?php echo $langs->trans('Email'); ?></span>
+            <div class="public-contact__section">
+                <div class="public-contact__title">
+                    <?php echo $langs->trans('RegisteredTrainees'); ?>
+                    <span class="public-contact__count"><?php echo count($trainees); ?></span>
                 </div>
-                <div id="contactsList">
+                <?php // A table: its header row, then the trainees; the row adding one under it shares its columns ?>
+                <div class="public-contact__table">
+                    <div class="public-contact__labels" aria-hidden="true">
+                        <span class="public-contact__label"><?php echo $langs->trans('FirstName'); ?></span>
+                        <span class="public-contact__label"><?php echo $langs->trans('LastName'); ?></span>
+                        <span class="public-contact__label"><?php echo $langs->trans('Email'); ?></span>
+                    </div>
+                    <?php if (empty($trainees)) : ?>
+                        <div class="public-contact__empty"><?php echo $langs->trans('NoTraineeRegisteredYet'); ?></div>
+                    <?php else : ?>
+                        <ul class="public-contact__trainees">
+                            <?php foreach ($trainees as $trainee) : ?>
+                                <li class="public-contact__trainee">
+                                    <span class="public-contact__cell public-contact__firstname"><?php echo dol_escape_htmltag((string) $trainee['firstname']); ?></span>
+                                    <span class="public-contact__cell public-contact__lastname"><?php echo dol_escape_htmltag((string) $trainee['lastname']); ?></span>
+                                    <span class="public-contact__cell public-contact__email"><?php echo dol_escape_htmltag((string) $trainee['email']); ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </div>
+
+                <?php // One trainee at a time: the button at the end of the row saves them, then the page lists them above ?>
+                <form id="contactsForm" class="wpeo-form public-contact__form" method="POST" action="<?php echo dol_escape_htmltag($pageUrl); ?>">
+                    <input type="hidden" name="token" value="<?php echo newToken(); ?>">
+                    <input type="hidden" name="action" value="add_contact">
                     <div class="contact-row">
                         <div class="form-element">
                             <div class="form-field-container">
@@ -297,16 +405,10 @@ saturne_header(0, '', $title, '', '', 0, 0, [], [], '', 'page-public-card page-p
                                 <input type="email" class="form-field email" name="email[]" placeholder="<?php echo dol_escape_htmltag($langs->transnoentities('Email')); ?>" aria-label="<?php echo dol_escape_htmltag($langs->transnoentities('Email')); ?>" autocomplete="off" required>
                             </div>
                         </div>
-                        <button type="button" class="wpeo-button button-square-40 button-transparent no-load remove-btn" title="<?php echo dol_escape_htmltag($langs->transnoentities('RemoveTraineeRow')); ?>" aria-label="<?php echo dol_escape_htmltag($langs->transnoentities('RemoveTraineeRow')); ?>"><i class="fas fa-times"></i></button>
+                        <button type="submit" class="wpeo-button no-load button-disable btn-save" title="<?php echo dol_escape_htmltag($langs->transnoentities('AddTraineeRow')); ?>" disabled><i class="fas fa-plus pictofixedwidth"></i><?php echo $langs->trans('Add'); ?></button>
                     </div>
-                </div>
-
-                <button type="button" class="wpeo-button button-bordered button-main no-load public-contact__add" id="addContact"><i class="fas fa-plus pictofixedwidth"></i><?php echo $langs->trans('AddTraineeRow'); ?></button>
-
-                <div class="public-card__footer">
-                    <button type="submit" class="wpeo-button no-load button-disable btn-save"><i class="fas fa-save pictofixedwidth"></i><?php echo $langs->trans('SaveTrainees'); ?></button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     <?php else : ?>
         <div class="wpeo-notice notice-info">

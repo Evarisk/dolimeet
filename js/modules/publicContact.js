@@ -40,6 +40,52 @@ window.dolimeet.publicContact = {};
  */
 window.dolimeet.publicContact.init = function init() {
   window.dolimeet.publicContact.event();
+  window.dolimeet.publicContact.localizeSessionDates();
+};
+
+/**
+ * Dates and hours of the sessions in the time zone of the browser, from their timestamps
+ *
+ * The back office shows them in the time zone of the browser of the user. A public page has no user: the server
+ * writes them in the time zone of the server, which may not be the one of the people (UTC on a server, Paris in
+ * the office). Without Intl, the text of the server stays
+ *
+ * @since   23.3.0
+ * @version 23.3.0
+ *
+ * @return {void}
+ */
+window.dolimeet.publicContact.localizeSessionDates = function localizeSessionDates() {
+  const $list = $('.public-contact__sessions');
+  if (!$list.length || typeof Intl === 'undefined') {
+    return;
+  }
+
+  const locale     = document.documentElement.lang || undefined;
+  const fromTo     = String($list.data('dateFromTo') || '%s - %s');
+  const dayFormat  = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  const hourFormat = { hour: '2-digit', minute: '2-digit' };
+  const format     = (timestamp, options) => new Intl.DateTimeFormat(locale, options).format(new Date(timestamp * 1000));
+  const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+  $list.find('.public-contact__session').each(function () {
+    const $session = $(this);
+    const start    = parseInt($session.data('start'), 10) || 0;
+    const end      = parseInt($session.data('end'), 10) || 0;
+    if (start <= 0) {
+      return;
+    }
+
+    let date = capitalize(format(start, dayFormat));
+    if (end > 0 && format(end, dayFormat) !== format(start, dayFormat)) {
+      date = fromTo.replace('%s', date).replace('%s', capitalize(format(end, dayFormat)));
+    }
+
+    $session.find('.public-contact__session-day').text(format(start, { day: 'numeric' }));
+    $session.find('.public-contact__session-month').text(format(start, { month: 'short' }));
+    $session.find('.public-contact__session-when-text').text(date);
+    $session.find('.public-contact__session-hours-text').text(format(start, hourFormat) + (end > 0 ? ' - ' + format(end, hourFormat) : ''));
+  });
 };
 
 /**
@@ -51,49 +97,12 @@ window.dolimeet.publicContact.init = function init() {
  * @return {void}
  */
 window.dolimeet.publicContact.event = function initializeEvents() {
-  $(document).on('click', '#addContact', window.dolimeet.publicContact.addContactRow);
-  $(document).on('click', '.remove-btn', window.dolimeet.publicContact.removeContactRow);
-  $(document).on('input', '.firstname, .lastname, .email', window.dolimeet.publicContact.updateButtonState);
+  $(document).on('input', '.contact-row .form-field', window.dolimeet.publicContact.updateButtonState);
+  $(document).on('click', '.public-contact__more', window.dolimeet.publicContact.showMoreSessions);
 };
 
 /**
- * Add contact row: a copy of the first row, emptied, so that it keeps the fields and the translated texts of the page
- *
- * @since   21.0.0
- * @version 23.3.0
- *
- * @return {void}
- */
-window.dolimeet.publicContact.addContactRow = function addContactRow() {
-  const $newRow = $('#contactsList .contact-row').first().clone();
-
-  $newRow.find('input').val('');
-  $('#contactsList').append($newRow);
-  $newRow.find('input').first().trigger('focus');
-
-  window.dolimeet.publicContact.updateButtonState();
-};
-
-/**
- * Remove contact row, the last one stays
- *
- * @since   21.0.0
- * @version 23.3.0
- *
- * @return {void}
- */
-window.dolimeet.publicContact.removeContactRow = function removeContactRow() {
-  const $this       = $(this);
-  const $contactRow = $('#contactsList .contact-row');
-
-  if ($contactRow.length > 1) {
-    $this.closest('.contact-row').remove();
-    window.dolimeet.publicContact.updateButtonState();
-  }
-};
-
-/**
- * Enable the save button once every row has its first name, last name and email
+ * Enable the add button once the row has its first name, last name and email
  *
  * @since   21.3.0
  * @version 23.3.0
@@ -101,25 +110,21 @@ window.dolimeet.publicContact.removeContactRow = function removeContactRow() {
  * @return {void}
  */
 window.dolimeet.publicContact.updateButtonState = function updateButtonState() {
-  let allLinesFilled = true;
+  const $row   = $(this).closest('.contact-row');
+  const filled = $row.find('.form-field').toArray().every((field) => field.value.trim() !== '');
 
-  // Pour chaque ligne de contact
-  $(".contact-row").each(function () {
-    let firstname = $.trim($(this).find('.firstname').val());
-    let lastname = $.trim($(this).find('.lastname').val());
-    let email = $.trim($(this).find('.email').val());
+  $row.find('.btn-save').toggleClass('button-disable', !filled).prop('disabled', !filled);
+};
 
-    if (firstname === "" || lastname === "" || email === "") {
-      allLinesFilled = false;
-      return false; // stoppe la boucle si une ligne est incomplète
-    }
-  });
-
-  $(".btn-save").prop("disabled", !allLinesFilled);
-
-  if (allLinesFilled) {
-    $(".btn-save").removeClass('button-disable').prop('disabled', false);
-  } else {
-    $(".btn-save").addClass('button-disable').prop('disabled', true);
-  }
+/**
+ * Show the sessions hidden after the first ones, then remove the button
+ *
+ * @since   23.3.0
+ * @version 23.3.0
+ *
+ * @return {void}
+ */
+window.dolimeet.publicContact.showMoreSessions = function showMoreSessions() {
+  $(this).prev('.public-contact__sessions').addClass('is-expanded');
+  $(this).remove();
 };

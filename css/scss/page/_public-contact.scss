@@ -1,138 +1,339 @@
 // Public page where the customer registers the trainees of a training agreement (public/contact/add_contact.php)
-// The card, its header and the form fields are the ones of Saturne (page-public-card, wpeo-form)
+// The card and the form fields are the ones of Saturne (page-public-card, wpeo-form)
+// Compact rows: the sessions and up to 10 trainees fit on a laptop screen with the row adding one
+// Three levels of text: titles of the sections (600), labels of the rows (500), the rest (400, muted)
 
-$public-contact__primary: #0d8aff;
-$public-contact__grey: #ececec;
+@use "sass:color";
+
+// Palette of Evarisk (evarisk.com/logo): main blue for the titles, icons, texts of the badges and the button, light
+// blue for the backgrounds of the badges, lavender for the borders
+$public-contact__blue: #2d4b9b;
+$public-contact__lavender: #b7b5db;
+$public-contact__light-blue: #e1f4ff;
+
+// Columns of the trainees: first name, last name, email, then the button adding one
+$public-contact__columns-gap: 8px;
+$public-contact__action-width: 110px;
+// Padding of the text in the cells and in the fields: 0.8em of their 14px
+$public-contact__cell-padding: 14px * 0.8;
 
 .page-public-contact {
+  // Less space above the card than the other public pages of Saturne (4em)
+  &.page-public-card {
+    margin-top: 1.5em;
+  }
+
+  // Header: the page, the training, then its facts on one muted line
+  .public-card__container .public-contact__header {
+    margin-bottom: 1.2em;
+    padding-bottom: 1em;
+    border-bottom: 1px solid rgba($public-contact__lavender, 0.6);
+  }
+
+  &.page-public-card .public-card__container .public-card__header .header-information .information-title {
+    color: $public-contact__blue;
+  }
+
+  .public-contact__training {
+    margin-top: 0.1em;
+    color: rgba(0, 0, 0, 0.8);
+    font-size: 16px;
+  }
+
+  .public-contact__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em 1.5em;
+    margin-top: 0.5em;
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 14px;
+  }
+
+  // Icons in the main blue, the text next to them stays muted
+  .public-contact__meta i,
+  .public-contact__session-info i,
+  .public-contact__more i {
+    color: $public-contact__blue;
+  }
+
   .public-contact__section + .public-contact__section {
-    margin-top: 2em;
+    margin-top: 1.5em;
   }
 
   .public-contact__title {
     display: flex;
     align-items: center;
     gap: 0.5em;
-    margin-bottom: 0.8em;
+    margin-bottom: 0.6em;
+    color: $public-contact__blue;
     font-size: 16px;
     font-weight: 600;
-    color: #263c5c;
   }
 
   .public-contact__count {
     min-width: 1.8em;
     padding: 0 0.5em;
     border-radius: 1em;
-    background: rgba($public-contact__primary, 0.12);
-    color: $public-contact__primary;
+    background: $public-contact__light-blue;
+    color: $public-contact__blue;
     font-size: 12px;
     line-height: 1.8em;
     text-align: center;
   }
 
   .public-contact__empty {
-    padding: 1em;
-    border: 1px dashed rgba(0, 0, 0, 0.15);
+    padding: 0.8em;
+    border: 1px dashed $public-contact__lavender;
     border-radius: 6px;
     color: rgba(0, 0, 0, 0.55);
     text-align: center;
   }
 
-  // Trainees already registered
+  // Sessions of the training, one row each. The columns belong to the list and every row takes them (subgrid): the
+  // date, the hours and the trainer of all the sessions start at the same place, whatever the length of the date.
+  // Columns: date badge, date, hours, trainer, duration. The first and last ones are auto: the padding of the rows
+  // is added to the badge and to the duration in a subgrid, a fixed 40px track would push the badge onto the label
+  .public-contact__sessions {
+    display: grid;
+    grid-template-columns: auto max-content max-content minmax(0, 1fr) auto;
+    column-gap: 0.8em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid $public-contact__lavender;
+    border-radius: 6px;
+  }
+
+  .public-contact__session {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: 0.4em 1em;
+
+    + .public-contact__session {
+      border-top: 1px solid rgba($public-contact__lavender, 0.5);
+    }
+  }
+
+  // Browsers without subgrid: same columns, sized row by row
+  @supports not (grid-template-columns: subgrid) {
+    .public-contact__session {
+      grid-template-columns: 40px max-content max-content minmax(0, 1fr) auto;
+      column-gap: 0.8em;
+    }
+  }
+
+  .public-contact__session-date {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  .public-contact__session-label {
+    grid-row: 1;
+    grid-column: 2 / 5;
+  }
+
+  .public-contact__session-when {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .public-contact__session-hours {
+    grid-row: 2;
+    grid-column: 3;
+  }
+
+  .public-contact__session-trainer {
+    grid-row: 2;
+    grid-column: 4;
+  }
+
+  .public-contact__session-duration {
+    grid-row: 1 / span 2;
+    grid-column: 5;
+  }
+
+  // Date, hours and trainer: muted, a wider space between them than the gap of the columns
+  .public-contact__session-info {
+    min-width: 0;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .public-contact__session-when,
+  .public-contact__session-hours {
+    padding-right: 0.7em;
+  }
+
+  // Sessions after the first ones, until the "show more" button is clicked
+  .public-contact__sessions:not(.is-expanded) .public-contact__session--more {
+    display: none;
+  }
+
+  .public-contact__more {
+    margin-top: 0.2em;
+    padding: 0.2em 0;
+    color: $public-contact__blue;
+    font-size: 14px;
+
+    &:hover {
+      box-shadow: none;
+      text-decoration: underline;
+    }
+  }
+
+  .public-contact__session-date {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: $public-contact__light-blue;
+    color: $public-contact__blue;
+    line-height: 1.1;
+  }
+
+  .public-contact__session-day {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .public-contact__session-month {
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+
+  .public-contact__session-label {
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .public-contact__session-duration {
+    justify-self: end;
+    padding: 0.1em 0.7em;
+    border-radius: 1em;
+    background: $public-contact__light-blue;
+    color: $public-contact__blue;
+    font-weight: 600;
+  }
+
+  // Trainees: a table with its header row, the row adding one under it in the same columns
+  .public-contact__table {
+    overflow: hidden;
+    border: 1px solid $public-contact__lavender;
+    border-radius: 6px;
+
+    .public-contact__empty {
+      border: 0;
+      border-radius: 0;
+    }
+  }
+
+  // Inside the border of the table (1px on each side): the action column is 2px narrower than the one of the form
+  // row, so that the columns of both start at the same place
+  .public-contact__labels,
+  .public-contact__trainee {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr ($public-contact__action-width - 2px);
+    gap: $public-contact__columns-gap;
+    align-items: center;
+  }
+
+  .public-contact__labels {
+    padding: 6px 0;
+    border-bottom: 1px solid $public-contact__lavender;
+    background: $public-contact__light-blue;
+  }
+
+  .public-contact__label {
+    padding-left: $public-contact__cell-padding;
+    color: $public-contact__blue;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
   .public-contact__trainees {
     margin: 0;
     padding: 0;
     list-style: none;
-    border: 1px solid rgba($public-contact__primary, 0.2);
-    border-radius: 6px;
   }
 
   .public-contact__trainee {
-    display: flex;
-    align-items: center;
-    gap: 0.8em;
-    padding: 0.6em 1em;
+    padding: 6px 0;
 
     + .public-contact__trainee {
-      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      border-top: 1px solid rgba($public-contact__lavender, 0.5);
     }
   }
 
-  .public-contact__initials {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: rgba($public-contact__primary, 0.12);
-    color: $public-contact__primary;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .public-contact__name {
-    font-weight: 600;
-  }
-
-  .public-contact__email {
-    margin-left: auto;
-    color: rgba(0, 0, 0, 0.6);
+  // Text at the same place as the one typed in the fields
+  .public-contact__cell {
+    min-width: 0;
+    padding: 0 $public-contact__cell-padding;
+    font-size: 14px;
     overflow-wrap: anywhere;
   }
 
-  // Rows of the trainees to add: first name, last name, email, then the button removing the row
-  .public-contact__labels,
+  .public-contact__firstname,
+  .public-contact__lastname {
+    font-weight: 500;
+  }
+
+  .public-contact__email {
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .public-contact__form {
+    margin: 0.6em 0 0;
+  }
+
   .contact-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.4fr 40px;
-    gap: 0.6em;
+    grid-template-columns: 1fr 1fr 1.4fr $public-contact__action-width;
+    gap: $public-contact__columns-gap;
     align-items: center;
   }
 
-  .public-contact__labels .form-label {
-    margin: 0 0 0.2em;
-  }
-
-  .contact-row + .contact-row {
-    margin-top: 0.6em;
-  }
-
   // Same height for every field: eldy pads the email fields more than the text ones
+  // White with a border: the grey fill of the Saturne fields, next to the disabled add button, read as disabled
   .wpeo-form .form-element .form-field-container .form-field {
     width: 100%;
     height: 40px;
     margin: 0;
-    padding: 0 0.8em;
-    border: 1px solid transparent;
+    padding: 0 $public-contact__cell-padding;
+    border: 1px solid $public-contact__lavender;
     border-radius: 4px;
+    background: #fff;
     font-size: 14px;
 
+    &:hover {
+      border-color: rgba($public-contact__blue, 0.5);
+    }
+
     &:focus {
-      border-color: $public-contact__primary;
+      border-color: $public-contact__blue;
       background: #fff;
     }
   }
 
-  .remove-btn {
-    color: rgba(0, 0, 0, 0.4);
+  // Main blue once the row is filled; the grey of the disabled button is the one of Saturne (!important)
+  .contact-row .btn-save {
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    padding: 0 0.8em;
+    background: $public-contact__blue;
+    font-size: 14px;
 
     &:hover {
-      background: $public-contact__grey;
-      box-shadow: none;
-      color: rgba(0, 0, 0, 0.8);
+      background: color.adjust($public-contact__blue, $lightness: -6%);
     }
-  }
-
-  // Nothing to remove while the form has one row
-  .contact-row:only-child .remove-btn {
-    visibility: hidden;
-  }
-
-  .public-contact__add {
-    margin-top: 1em;
-    font-size: 14px;
   }
 
   @media (max-width: 700px) {
@@ -140,39 +341,64 @@ $public-contact__grey: #ececec;
       padding: 1.2em;
     }
 
+    // Sessions: no room for the columns, the date, the hours and the trainer one under the other
+    .public-contact__sessions {
+      display: block;
+    }
+
+    .public-contact__session {
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+      column-gap: 0.8em;
+    }
+
+    .public-contact__session-date,
+    .public-contact__session-duration {
+      grid-row: 1 / span 4;
+    }
+
+    .public-contact__session-duration {
+      grid-column: 3;
+    }
+
+    .public-contact__session-label,
+    .public-contact__session-when,
+    .public-contact__session-hours,
+    .public-contact__session-trainer {
+      grid-column: 2;
+      padding-right: 0;
+    }
+
+    .public-contact__session-hours {
+      grid-row: 3;
+    }
+
+    .public-contact__session-trainer {
+      grid-row: 4;
+    }
+
     .public-contact__labels {
       display: none;
     }
 
-    // One card per trainee, the fields one under the other and the remove button at the top right
-    .contact-row {
-      grid-template-columns: 1fr 40px;
-      padding: 0.8em;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      border-radius: 6px;
-
-      .form-element {
-        grid-column: 1;
-      }
-
-      .remove-btn {
-        grid-column: 2;
-        grid-row: 1;
-      }
+    // No columns to follow: the name on one line, the email under it
+    .public-contact__trainee {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.3em;
+      padding: 0.4em 1em;
     }
 
-    .public-contact__trainee {
-      flex-wrap: wrap;
+    .public-contact__cell {
+      padding: 0;
     }
 
     .public-contact__email {
       width: 100%;
-      margin-left: calc(32px + 0.8em);
     }
 
-    .public-contact__add,
-    .public-card__footer .wpeo-button {
-      width: 100%;
+    // The fields one under the other, then the button
+    .contact-row {
+      grid-template-columns: 1fr;
     }
   }
 }
