@@ -521,7 +521,6 @@ SatisfactionSurveyUniqueContent      = Bonjour,<br /><br />Afin d’améliorer c
 
 # Public interface - Interface publique
 PublicAddContact                              = Inscription des stagiaires
-PublicAddContactLink                          = Lien d'inscription des stagiaires
 PublicAddContactClosed                        = L’inscription en ligne des stagiaires est fermée. Contactez votre organisme de formation.
 PublicContactTrainingSessions                 = Sessions de la formation
 NoTrainingSessionPlannedYet                   = Les dates des sessions ne sont pas encore fixées.
@@ -575,13 +574,19 @@ ErrorSyllabus                     = Erreur : programme de la formation manquant
 ErrorStatus                       = Erreur : statut de la session de formation invalide : %s
 ErrrorDurationNotMatching         = Erreur : incohérence sur la durée du service <br> La durée du service n'est pas égale à la durée calculée de l'ensemble des sessions de formation
 ServiceReadyToBeUsed              = Service prêt à être utilisé
-OpcoInfo                          = Voulez vous faire financer la formation par un OPCO ?
-BillingTypeContactObjectNotFound  = %s (Contact client facturation contrat) introuvable
-CustomerTypeContactObjectNotFound = %s (Contact client suivi contrat) introuvable
-TradFoundSessionTrainer           = Nombre de formateur(s) inscrits pour cette session de formation
-TradFoundTrainee                  = Nombre de stagiaire(s) inscrits pour cette session de formation
-TradFoundBilling                  = Le commanditaire correspond au rôle "Contact client facturation contrat" présent dans Dolibarr
-TradFoundCustomer                 = Le client correspond au rôle "Contact client suivi contrat" présent dans Dolibarr
+ContractParticipants              = Participants
+ContractAdministrative            = Administratif
+ContractRoleTrainer               = Formateur
+ContractRoleTrainers              = Formateurs
+ContractRoleTrainees              = Stagiaires
+ContractRoleBilling               = Commanditaire
+ContractRoleCustomer              = Client
+ContractRolesToComplete           = %s à compléter
+ContractAddTrainer                = Ajouter un formateur
+ContractAddTrainees               = Ajouter des stagiaires
+ContractAddBilling                = Ajouter le contact facturation
+ContractAddCustomer               = Ajouter le contact suivi
+ContractOpenLink                  = Ouvrir
 MandatorySignature                = Signature obligatoire
 
 #
