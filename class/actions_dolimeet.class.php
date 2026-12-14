@@ -157,6 +157,12 @@ class ActionsDolimeet
             $out .= '<!-- Includes JS added by module saturne -->';
             $out .= '<script src="' . saturne_asset_full_url($resourcesRequired['js']) . '"></script>';
 
+            // Block of the participants of a training agreement, printed in the banner by moreHtmlStatus
+            if (preg_match('/contractcard|contractcontactcard/', $parameters['context'])) {
+                $out .= '<!-- Includes CSS added by module dolimeet -->';
+                $out .= '<link rel="stylesheet" type="text/css" href="' . saturne_asset_full_url('/dolimeet/css/dolimeet.min.css') . '">';
+            }
+
             $this->resprints = $out;
         }
 
@@ -1253,103 +1259,59 @@ class ActionsDolimeet
     {
         global $langs, $user;
 
-        if (preg_match('/contractcard|contractcontactcard/', $parameters['context'])) {
-            if (!empty($object->array_options['options_trainingsession_type'])) {
-                $contactRoles = [
-                    'sessiontrainer' => [
-                        'source'           => 'both',
-                        'notice'           => 'warning',
-                        'color'            => '#e9ad4f',
-                        'picto'            => 'user-tie',
-                        'tradForNotFound'  => 'ObjectNotFound',
-                        'tradFound'        => 'TradFoundSessionTrainer',
-                        'numberOfContacts' => 0
-                    ],
-                    'trainee' => [
-                        'source'           => 'both',
-                        'notice'           => 'warning',
-                        'color'            => '#e9ad4f',
-                        'picto'            => 'user-graduate',
-                        'tradForNotFound'  => 'ObjectNotFound',
-                        'tradFound'        => 'TradFoundTrainee',
-                        'numberOfContacts' => 0
-                    ],
-                    'billing' => [
-                        'source'           => 'external',
-                        'notice'           => 'warning',
-                        'color'            => '#e9ad4f',
-                        'picto'            => 'file-invoice-dollar',
-                        'tradForNotFound'  => 'BillingTypeContactObjectNotFound',
-                        'tradFound'        => 'TradFoundBilling',
-                        'numberOfContacts' => 0
-                    ],
-                    'customer' => [
-                        'source'           => 'external',
-                        'notice'           => 'warning',
-                        'color'            => '#e9ad4f',
-                        'picto'            => 'building',
-                        'tradForNotFound'  => 'CustomerTypeContactObjectNotFound',
-                        'tradFound'        => 'TradFoundCustomer',
-                        'numberOfContacts' => 0
-                    ],
-                ];
-                foreach ($contactRoles as $contactRole => $contactInfos) {
+        if (preg_match('/contractcard|contractcontactcard/', $parameters['context']) && !empty($object->array_options['options_trainingsession_type'])) {
+            // Contacts of the training agreement by role, in two groups: who takes part in the training, then who pays
+            // and follows it. The trainer and the trainees may be users or contacts, the other roles are contacts of
+            // the customer. A role without contact is shown in red, with a button to the contacts tab
+            $participantGroups = [
+                'ContractParticipants' => [
+                    'sessiontrainer' => ['picto' => 'fa-user-tie', 'sources' => ['internal', 'external'], 'showCount' => true, 'add' => 'ContractAddTrainer'],
+                    'trainee'        => ['picto' => 'fa-user-graduate', 'sources' => ['internal', 'external'], 'showCount' => true, 'add' => 'ContractAddTrainees'],
+                ],
+                'ContractAdministrative' => [
+                    'billing'  => ['picto' => 'fa-file-invoice-dollar', 'sources' => ['external'], 'showCount' => false, 'add' => 'ContractAddBilling', 'label' => 'ContractRoleBilling', 'contactType' => 'TypeContact_contrat_external_BILLING'],
+                    'customer' => ['picto' => 'fa-building', 'sources' => ['external'], 'showCount' => false, 'add' => 'ContractAddCustomer', 'label' => 'ContractRoleCustomer', 'contactType' => 'TypeContact_contrat_external_CUSTOMER'],
+                ],
+            ];
+            foreach ($participantGroups as $groupLabel => $roles) {
+                foreach ($roles as $contactRole => $role) {
                     $contacts = [];
-                    if ($contactInfos['source'] == 'both') {
-                        $internalContacts = $object->liste_contact(-1, 'internal', 0, dol_strtoupper($contactRole));
-                        $externalContacts = $object->liste_contact(-1, 'external', 0, dol_strtoupper($contactRole));
-                        if ((is_array($internalContacts) && !empty($internalContacts)) || (is_array($externalContacts) && !empty($externalContacts))) {
-                            $contacts = array_merge($internalContacts, $externalContacts);
+                    foreach ($role['sources'] as $source) {
+                        $sourceContacts = $object->liste_contact(-1, $source, 0, dol_strtoupper($contactRole));
+                        foreach (is_array($sourceContacts) ? $sourceContacts : [] as $contact) {
+                            $contacts[] = [
+                                'name' => dolGetFirstLastname($contact['firstname'], $contact['lastname']),
+                                'url'  => DOL_URL_ROOT . ($contact['source'] == 'internal' ? '/user/card.php?id=' : '/contact/card.php?id=') . ((int) $contact['id'])
+                            ];
                         }
-                    } else {
-                        $contacts = $object->liste_contact(-1, $contactInfos['source'], 0, dol_strtoupper($contactRole));
                     }
-                    $contactInfos['numberOfContacts'] = is_array($contacts) ? count($contacts) : 0;
-                    if ($contactInfos['numberOfContacts'] > 0) {
-                        $contactInfos['color'] = '#47e58e';
+
+                    $numberOfContacts = count($contacts);
+                    if ($contactRole == 'sessiontrainer') {
+                        $role['label'] = $numberOfContacts > 1 ? 'ContractRoleTrainers' : 'ContractRoleTrainer';
+                    } elseif ($contactRole == 'trainee') {
+                        $role['label'] = 'ContractRoleTrainees';
                     }
-                    if (!empty($object->array_options['options_trainingsession_opco_financing']) && $contactRole == 'opco') {
-                        $contactInfos['notice'] = 'warning';
-                    }
-                    $contactsNoticeByRoles[$contactInfos['notice']][$contactRole] = $contactInfos;
+                    $role['contacts'] = $contacts;
+                    $participantGroups[$groupLabel][$contactRole] = $role;
                 }
-
-                $form = new Form($this->db);
-
-                $moreHtmlStatus = '';
-                if (!empty($contactsNoticeByRoles)) {
-                    foreach ($contactsNoticeByRoles as $contactNoticeType => $contactRoles) {
-                        $moreHtmlStatus .= '<div class="wpeo-notice">';
-                        $moreHtmlStatus .= '<div class="notice-content">';
-                        $moreHtmlStatus .= '<div class="notice-subtitle">';
-                        foreach ($contactRoles as $contactRole => $role) {
-                            if ($object->array_options['options_trainingsession_opco_financing'] == 0 && $contactRole == 'opco') {
-                                $moreHtmlStatus .= $langs->transnoentities('OpcoInfo', $langs->transnoentities(ucfirst($contactRole))) . '<br>';
-                                continue;
-                            }
-                            $moreHtmlStatus .= '<span class="marginrightonly" style="display: inline-block; position: relative;">';
-                            $moreHtmlStatus .= '<span>' . $form->textwithpicto(img_picto('', 'fontawesome_fa-' . $role['picto'] . '_fas_' . $role['color'] . '_2em' ), $langs->transnoentities(($role['numberOfContacts'] > 0 ? $role['tradFound'] : $role['tradForNotFound']), $langs->transnoentities(ucfirst($contactRole)))) . '</span>';
-                            $moreHtmlStatus .= '<span class="" style="position: absolute; top: -5px; right: 3px;">' . $role['numberOfContacts'] . '</span>';
-                            $moreHtmlStatus .= '</span>';
-                        }
-                        $moreHtmlStatus .= '</div></div></div>';
-                    }
-                }
-
-                if (getDolGlobalInt('DOLIMEET_CONTACT_PUBLIC_INTERFACE_ENABLED') > 0) {
-                    require_once __DIR__ . '/../lib/dolimeet_function.lib.php';
-
-                    // The link is copied and sent to the customer: it carries its own key, never the session token of the user.
-                    // The short one, as the full one ends with a key of 64 characters
-                    $publicContactUrl = dolimeet_get_public_contact_short_url($object, $user);
-                    if ($publicContactUrl !== '') {
-                        $moreHtmlStatus .= '<a href="' . dol_escape_htmltag($publicContactUrl) . '" target="_blank" rel="noopener" class="butAction no-load" title="' . dol_escape_htmltag($publicContactUrl) . '">' . $langs->trans('PublicAddContactLink') . '</a>';
-                        $moreHtmlStatus .= showValueWithClipboardCPButton($publicContactUrl, 0, 'none');
-                    }
-                }
-
-                $this->resprints = $moreHtmlStatus;
             }
+
+            // The link is copied and sent to the customer: it carries its own key, never the session token of the user.
+            // The short one, as the full one ends with a key of 64 characters
+            $publicContactUrl = '';
+            if (getDolGlobalInt('DOLIMEET_CONTACT_PUBLIC_INTERFACE_ENABLED') > 0) {
+                require_once __DIR__ . '/../lib/dolimeet_function.lib.php';
+
+                $publicContactUrl = dolimeet_get_public_contact_short_url($object, $user);
+            }
+
+            $contactsTabUrl = DOL_URL_ROOT . '/contrat/contact.php?id=' . ((int) $object->id);
+            $moduleLogoUrl  = dol_buildpath('/dolimeet/img/dolimeet_color.png', 1);
+
+            ob_start();
+            require __DIR__ . '/../core/tpl/dolimeet_contract_participants.tpl.php';
+            $this->resprints = ob_get_clean();
         }
 
         if (strpos($parameters['context'], 'productcard') !== false) {
