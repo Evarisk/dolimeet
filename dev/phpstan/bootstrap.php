@@ -16,7 +16,7 @@
  */
 
 /**
- * PHPStan bootstrap for the dolimeet module.
+ * PHPStan bootstrap for the doliopi module.
  *
  * Defines the Dolibarr constants that module code reads at analysis time.
  * Dolibarr and Saturne classes are NOT stubbed here: they are resolved from the real sources

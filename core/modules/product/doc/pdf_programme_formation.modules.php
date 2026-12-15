@@ -9,7 +9,7 @@
 
 /**
  * \file    core/modules/product/doc/pdf_programme_formation.modules.php
- * \ingroup dolimeet
+ * \ingroup doliopi
  * \brief   Training programme (Qualiopi) generated from a formation service (#1071)
  */
 
@@ -20,7 +20,7 @@ require_once DOL_DOCUMENT_ROOT . '/core/lib/functions2.lib.php';
 require_once DOL_DOCUMENT_ROOT . '/core/lib/files.lib.php';
 require_once DOL_DOCUMENT_ROOT . '/core/lib/pdf.lib.php';
 require_once DOL_DOCUMENT_ROOT . '/core/lib/date.lib.php';
-dol_include_once('/dolimeet/lib/dolimeet_programme.lib.php');
+dol_include_once('/doliopi/lib/doliopi_programme.lib.php');
 
 /**
  * Class pdf_programme_formation
@@ -37,7 +37,7 @@ class pdf_programme_formation extends ModelePDFProduct
     private const NAVY_DEFAULT   = '#1e2a3a';
     private const ORANGE_DEFAULT = '#e4572e';
 
-    /** @var string Main and accent colours, from the setup (DOLIMEET_PROGRAMME_COLOR_PRIMARY, _ACCENT) */
+    /** @var string Main and accent colours, from the setup (DOLIOPI_PROGRAMME_COLOR_PRIMARY, _ACCENT) */
     private $navy   = self::NAVY_DEFAULT;
     /** @var string */
     private $orange = self::ORANGE_DEFAULT;
@@ -68,7 +68,7 @@ class pdf_programme_formation extends ModelePDFProduct
     {
         global $langs, $mysoc;
 
-        $langs->loadLangs(['main', 'companies', 'products', 'dolimeet@dolimeet']);
+        $langs->loadLangs(['main', 'companies', 'products', 'doliopi@doliopi']);
 
         $this->db          = $db;
         $this->name        = 'programme_formation';
@@ -108,7 +108,7 @@ class pdf_programme_formation extends ModelePDFProduct
         if (!is_object($outputlangs)) {
             $outputlangs = $langs;
         }
-        $outputlangs->loadLangs(['main', 'companies', 'products', 'dolimeet@dolimeet']);
+        $outputlangs->loadLangs(['main', 'companies', 'products', 'doliopi@doliopi']);
 
         if (empty($conf->product->dir_output)) {
             $this->error = $langs->transnoentities('ErrorConstantNotDefined', 'PRODUCT_OUTPUTDIR');
@@ -123,14 +123,14 @@ class pdf_programme_formation extends ModelePDFProduct
             return 0;
         }
 
-        $this->navy   = dolimeet_programme_color('DOLIMEET_PROGRAMME_COLOR_PRIMARY', self::NAVY_DEFAULT);
-        $this->orange = dolimeet_programme_color('DOLIMEET_PROGRAMME_COLOR_ACCENT', self::ORANGE_DEFAULT);
-        $this->fields = dolimeet_programme_load_fields($object);
+        $this->navy   = doliopi_programme_color('DOLIOPI_PROGRAMME_COLOR_PRIMARY', self::NAVY_DEFAULT);
+        $this->orange = doliopi_programme_color('DOLIOPI_PROGRAMME_COLOR_ACCENT', self::ORANGE_DEFAULT);
+        $this->fields = doliopi_programme_load_fields($object);
 
-        $sessions   = dolimeet_programme_template_sessions((int) $object->id);
-        $checks     = dolimeet_programme_checks($object, $sessions);
+        $sessions   = doliopi_programme_template_sessions((int) $object->id);
+        $checks     = doliopi_programme_checks($object, $sessions);
         $this->missing = $checks['missing'];
-        $indicators = dolimeet_programme_indicators((int) $object->id);
+        $indicators = doliopi_programme_indicators((int) $object->id);
 
         if (!is_object($hookmanager)) {
             include_once DOL_DOCUMENT_ROOT . '/core/class/hookmanager.class.php';
@@ -189,7 +189,7 @@ class pdf_programme_formation extends ModelePDFProduct
         // 2 Objectifs opérationnels
         $this->keep($pdf, function (&$pdf) {
             $this->section($pdf, '2', 'Objectifs opérationnels');
-            $lines = dolimeet_programme_lines((string) ($this->fields['prog_operational_objectives'] ?? ''));
+            $lines = doliopi_programme_lines((string) ($this->fields['prog_operational_objectives'] ?? ''));
             if (empty($lines)) {
                 $this->writeHtml($pdf, $this->alert('prog_operational_objectives'));
                 return;
@@ -233,7 +233,7 @@ class pdf_programme_formation extends ModelePDFProduct
             $this->writeHtml($pdf, $html);
         });
 
-        $modules = dolimeet_programme_parse_syllabus((string) ($this->fields['syllabus'] ?? ''));
+        $modules = doliopi_programme_parse_syllabus((string) ($this->fields['syllabus'] ?? ''));
         // 5 Programme : the title stays with the first row of modules
         $drawPair = function ($pdf, array $pair) {
             $html = '<table cellspacing="4" cellpadding="4"><tr>';
@@ -323,7 +323,7 @@ class pdf_programme_formation extends ModelePDFProduct
         $this->keep($pdf, function (&$pdf) use ($mysoc) {
             $name = 'Responsable pédagogique non défini';
             $job = $email = $phone = '';
-            $responsibleId = getDolGlobalInt('DOLIMEET_SESSION_TRAINER_RESPONSIBLE');
+            $responsibleId = getDolGlobalInt('DOLIOPI_SESSION_TRAINER_RESPONSIBLE');
             if ($responsibleId > 0) {
                 $responsible = new User($this->db);
                 if ($responsible->fetch($responsibleId) > 0) {
@@ -335,7 +335,7 @@ class pdf_programme_formation extends ModelePDFProduct
             }
             $email     = $email ?: (string) $mysoc->email;
             $phone     = $phone ?: (string) $mysoc->phone;
-            $complaint = getDolGlobalString('DOLIMEET_PROGRAMME_COMPLAINT_TEXT', 'Réclamations : par écrit à ' . ($email ?: 'l\'adresse ci-contre') . ', réponse sous 15 jours');
+            $complaint = getDolGlobalString('DOLIOPI_PROGRAMME_COMPLAINT_TEXT', 'Réclamations : par écrit à ' . ($email ?: 'l\'adresse ci-contre') . ', réponse sous 15 jours');
             $html  = '<table cellpadding="6"><tr><td width="68%" style="background-color:' . $this->navy . ';color:#ffffff;"><b>Contact et référent handicap</b><br><span style="font-size:7.5pt;">' . $this->esc($name . ($job ? ' · ' . $job : '')) . '<br>' . $this->esc($complaint) . '</span></td>';
             $html .= '<td width="32%" align="right" style="background-color:' . $this->navy . ';color:#ffffff;font-size:7.5pt;">' . $this->esc($email) . '<br>' . $this->esc($phone) . '</td></tr></table>';
             $pdf->Ln(2);
@@ -669,7 +669,7 @@ class pdf_programme_formation extends ModelePDFProduct
     private function alert(string $key): string
     {
         global $langs;
-        $labels = dolimeet_programme_required_fields();
+        $labels = doliopi_programme_required_fields();
         return $this->alertText($langs->transnoentities('ProgMissingField', $langs->transnoentities($labels[$key] ?? $key)));
     }
 

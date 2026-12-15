@@ -17,5 +17,5 @@ jobs:
     verify:
       uses: Evarisk/Saturne/.github/workflows/build-assets-reusable.yml@main
       with:
-        module: dolimeet
+        module: doliopi
         mode: verify

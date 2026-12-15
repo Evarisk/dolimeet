@@ -56,7 +56,7 @@ if (file_exists('../../../../main.inc.php')) {
 } elseif (file_exists('../../../../../main.inc.php')) {
     require '../../../../../main.inc.php';
 } else {
-    die('Include of dolimeet main fails');
+    die('Include of doliopi main fails');
 }
 require_once DOL_DOCUMENT_ROOT.'/core/lib/company.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/payments.lib.php';
@@ -770,7 +770,7 @@ if ($action == "dosign" && empty($cancel)) {
 				var name = document.getElementById("name").value;
 				$.ajax({
 					type: "POST",
-					url: \''.dol_buildpath('/dolimeet/core/ajax/onlineSign2.php', 1).'\',
+					url: \''.dol_buildpath('/doliopi/core/ajax/onlineSign2.php', 1).'\',
 					dataType: "text",
 					data: {
 						"action" : \'importSignature2\',

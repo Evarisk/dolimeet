@@ -17,7 +17,7 @@
 
 /**
  * \file    public/contact/add_contact.php
- * \ingroup dolimeet
+ * \ingroup doliopi
  * \brief   Public page to create contact
  */
 
@@ -43,13 +43,13 @@ if (!defined('NOBROWSERNOTIF')) {
     define('NOBROWSERNOTIF', 1);
 }
 
-// Load DoliMeet environment
-if (file_exists('../../dolimeet.main.inc.php')) {
-    require_once __DIR__ . '/../../dolimeet.main.inc.php';
-} elseif (file_exists('../../../dolimeet.main.inc.php')) {
-    require_once __DIR__ . '/../../../dolimeet.main.inc.php';
+// Load Doliopi environment
+if (file_exists('../../doliopi.main.inc.php')) {
+    require_once __DIR__ . '/../../doliopi.main.inc.php';
+} elseif (file_exists('../../../doliopi.main.inc.php')) {
+    require_once __DIR__ . '/../../../doliopi.main.inc.php';
 } else {
-    die('Include of dolimeet main fails');
+    die('Include of doliopi main fails');
 }
 
 // Load Dolibarr libraries
@@ -59,9 +59,9 @@ require_once DOL_DOCUMENT_ROOT . '/contact/class/contact.class.php';
 // Load Saturne libraries
 dol_include_once('/saturne/class/saturnesignature.class.php');
 
-// Load DoliMeet libraries
+// Load Doliopi libraries
 require_once __DIR__ . '/../../class/session.class.php';
-require_once __DIR__ . '/../../lib/dolimeet_function.lib.php';
+require_once __DIR__ . '/../../lib/doliopi_function.lib.php';
 
 // Global variables definitions
 global $conf, $db, $hookmanager, $langs;
@@ -85,9 +85,9 @@ if (!isModEnabled('multicompany') || $entity <= 0) {
 }
 
 // The secure key of the link is the only secret of this page: it is computed from the contract and its entity
-// (dolimeet_get_public_contact_url()), so a contract ID alone, or a key moved to another contract, opens nothing.
+// (doliopi_get_public_contact_url()), so a contract ID alone, or a key moved to another contract, opens nothing.
 // Same answer whatever fails, so that the page tells nothing about the contracts that exist
-if (!dolimeet_check_public_link_key('contact', $id, $entity, $secureKey)) {
+if (!doliopi_check_public_link_key('contact', $id, $entity, $secureKey)) {
     http_response_code(403);
     accessforbidden('PublicAddContactInvalidLink', 0, 0, 1);
 }
@@ -102,9 +102,9 @@ if ($object->fetch($id) <= 0 || (int) $object->entity !== $entity || empty($obje
 }
 $object->fetchProject();
 
-$publicInterfaceEnabled = getDolGlobalInt('DOLIMEET_CONTACT_PUBLIC_INTERFACE_ENABLED') > 0;
+$publicInterfaceEnabled = getDolGlobalInt('DOLIOPI_CONTACT_PUBLIC_INTERFACE_ENABLED') > 0;
 
-$publicInterfaceUserId = getDolGlobalInt('DOLIMEET_DEFAULT_PUBLIC_INTERFACE_USER');
+$publicInterfaceUserId = getDolGlobalInt('DOLIOPI_DEFAULT_PUBLIC_INTERFACE_USER');
 if ($publicInterfaceUserId > 0) {
     $user->fetch($publicInterfaceUserId);
     $user->loadRights();
@@ -241,7 +241,7 @@ $dateTz = getDolGlobalString('MAIN_DOLIBARR_USER_TIMEZONE') ? 'tzuserrel' : 'tzs
 // Sessions shown before the "show more" button, so that a long training does not push the form down the page
 $sessionsShownCount = 3;
 
-$signatory     = new SaturneSignature($db, 'dolimeet', 'trainingsession');
+$signatory     = new SaturneSignature($db, 'doliopi', 'trainingsession');
 $sessionRows   = [];
 $totalDuration = 0;
 foreach ($sessions as $trainingSession) {
@@ -279,7 +279,7 @@ foreach ($sessions as $trainingSession) {
         'month'    => $dateStart > 0 ? dol_print_date($dateStart, '%b', $dateTz) : '',
         'date'     => $date,
         'hours'    => $hours,
-        'duration' => (int) $trainingSession->duration > 0 ? dolimeet_format_duration((int) $trainingSession->duration) : '',
+        'duration' => (int) $trainingSession->duration > 0 ? doliopi_format_duration((int) $trainingSession->duration) : '',
         'trainers' => $trainerNames
     ];
 }
@@ -307,7 +307,7 @@ saturne_header(0, '', $title, '', '', 0, 0, [], [], '', 'page-public-card page-p
                 <span title="<?php echo dol_escape_htmltag($langs->transnoentities('ThirdParty')); ?>"><i class="fas fa-building pictofixedwidth"></i><?php echo dol_escape_htmltag($object->thirdparty->name); ?></span>
             <?php endif; ?>
             <?php if ($totalDuration > 0) : ?>
-                <span><i class="far fa-clock pictofixedwidth"></i><?php echo $langs->trans('TotalDuration') . ' : ' . dolimeet_format_duration($totalDuration); ?></span>
+                <span><i class="far fa-clock pictofixedwidth"></i><?php echo $langs->trans('TotalDuration') . ' : ' . doliopi_format_duration($totalDuration); ?></span>
             <?php endif; ?>
             <?php if ($trainingLocation !== '') : ?>
                 <span title="<?php echo dol_escape_htmltag($langs->transnoentities('TrainingSessionLocation')); ?>"><i class="fas fa-map-marker-alt pictofixedwidth"></i><?php echo dol_escape_htmltag($trainingLocation); ?></span>

@@ -16,7 +16,7 @@
 
 /**
  * \file    js/modules/publicContact.js
- * \ingroup dolimeet
+ * \ingroup doliopi
  * \brief   JavaScript public contact file
  */
 
@@ -28,7 +28,7 @@
  * @since   21.0.0
  * @version 21.0.0
  */
-window.dolimeet.publicContact = {};
+window.doliopi.publicContact = {};
 
 /**
  * Public contact init
@@ -38,9 +38,9 @@ window.dolimeet.publicContact = {};
  *
  * @return {void}
  */
-window.dolimeet.publicContact.init = function init() {
-  window.dolimeet.publicContact.event();
-  window.dolimeet.publicContact.localizeSessionDates();
+window.doliopi.publicContact.init = function init() {
+  window.doliopi.publicContact.event();
+  window.doliopi.publicContact.localizeSessionDates();
 };
 
 /**
@@ -55,7 +55,7 @@ window.dolimeet.publicContact.init = function init() {
  *
  * @return {void}
  */
-window.dolimeet.publicContact.localizeSessionDates = function localizeSessionDates() {
+window.doliopi.publicContact.localizeSessionDates = function localizeSessionDates() {
   const $list = $('.public-contact__sessions');
   if (!$list.length || typeof Intl === 'undefined') {
     return;
@@ -96,9 +96,9 @@ window.dolimeet.publicContact.localizeSessionDates = function localizeSessionDat
  *
  * @return {void}
  */
-window.dolimeet.publicContact.event = function initializeEvents() {
-  $(document).on('input', '.contact-row .form-field', window.dolimeet.publicContact.updateButtonState);
-  $(document).on('click', '.public-contact__more', window.dolimeet.publicContact.showMoreSessions);
+window.doliopi.publicContact.event = function initializeEvents() {
+  $(document).on('input', '.contact-row .form-field', window.doliopi.publicContact.updateButtonState);
+  $(document).on('click', '.public-contact__more', window.doliopi.publicContact.showMoreSessions);
 };
 
 /**
@@ -109,7 +109,7 @@ window.dolimeet.publicContact.event = function initializeEvents() {
  *
  * @return {void}
  */
-window.dolimeet.publicContact.updateButtonState = function updateButtonState() {
+window.doliopi.publicContact.updateButtonState = function updateButtonState() {
   const $row   = $(this).closest('.contact-row');
   const filled = $row.find('.form-field').toArray().every((field) => field.value.trim() !== '');
 
@@ -124,7 +124,7 @@ window.dolimeet.publicContact.updateButtonState = function updateButtonState() {
  *
  * @return {void}
  */
-window.dolimeet.publicContact.showMoreSessions = function showMoreSessions() {
+window.doliopi.publicContact.showMoreSessions = function showMoreSessions() {
   $(this).prev('.public-contact__sessions').addClass('is-expanded');
   $(this).remove();
 };

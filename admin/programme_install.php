@@ -17,23 +17,23 @@
 
 /**
  * \file    admin/programme_install.php
- * \ingroup dolimeet
+ * \ingroup doliopi
  * \brief   Setup and schema installation page for the Qualiopi training programme PDF (#1071)
  */
 
-// Load DoliMeet environment
-if (file_exists('../dolimeet.main.inc.php')) {
-    require_once __DIR__ . '/../dolimeet.main.inc.php';
-} elseif (file_exists('../../dolimeet.main.inc.php')) {
-    require_once __DIR__ . '/../../dolimeet.main.inc.php';
+// Load Doliopi environment
+if (file_exists('../doliopi.main.inc.php')) {
+    require_once __DIR__ . '/../doliopi.main.inc.php';
+} elseif (file_exists('../../doliopi.main.inc.php')) {
+    require_once __DIR__ . '/../../doliopi.main.inc.php';
 } else {
-    die('Include of dolimeet main fails');
+    die('Include of doliopi main fails');
 }
 
-// Load Dolibarr & DoliMeet libraries
+// Load Dolibarr & Doliopi libraries
 require_once DOL_DOCUMENT_ROOT . '/core/lib/admin.lib.php';
-require_once __DIR__ . '/../lib/dolimeet.lib.php';
-require_once __DIR__ . '/../lib/dolimeet_programme.lib.php';
+require_once __DIR__ . '/../lib/doliopi.lib.php';
+require_once __DIR__ . '/../lib/doliopi_programme.lib.php';
 
 global $conf, $db, $langs, $user;
 
@@ -45,7 +45,7 @@ if (isModEnabled('schemas')) {
 $action     = GETPOST('action', 'aZ09');
 $backtopage = GETPOST('backtopage', 'alpha');
 
-$permissionToRead = $user->hasRight('dolimeet', 'adminpage', 'read');
+$permissionToRead = $user->hasRight('doliopi', 'adminpage', 'read');
 saturne_check_access($permissionToRead);
 
 /*
@@ -53,7 +53,7 @@ saturne_check_access($permissionToRead);
  */
 
 if ($action === 'install') {
-    $schemaId = dolimeet_programme_install_schema(true);
+    $schemaId = doliopi_programme_install_schema(true);
     if ($schemaId > 0) {
         setEventMessages($langs->trans('ProgSchemaInstalled', $schemaId), []);
     } elseif ($schemaId === 0) {
@@ -67,7 +67,7 @@ if ($action === 'install') {
 }
 
 if ($action === 'link_existing') {
-    $count = dolimeet_programme_link_existing_services();
+    $count = doliopi_programme_link_existing_services();
     setEventMessages($langs->trans('ProgExistingServicesLinked', $count), []);
 
     header('Location: ' . $_SERVER['PHP_SELF']);
@@ -75,17 +75,17 @@ if ($action === 'link_existing') {
 }
 
 if ($action === 'save_settings') {
-    $primary = trim(GETPOST('DOLIMEET_PROGRAMME_COLOR_PRIMARY', 'alphanohtml'));
-    $accent  = trim(GETPOST('DOLIMEET_PROGRAMME_COLOR_ACCENT', 'alphanohtml'));
-    $text    = GETPOST('DOLIMEET_PROGRAMME_COMPLAINT_TEXT', 'restricthtml');
+    $primary = trim(GETPOST('DOLIOPI_PROGRAMME_COLOR_PRIMARY', 'alphanohtml'));
+    $accent  = trim(GETPOST('DOLIOPI_PROGRAMME_COLOR_ACCENT', 'alphanohtml'));
+    $text    = GETPOST('DOLIOPI_PROGRAMME_COMPLAINT_TEXT', 'restricthtml');
 
     if ($primary !== '' && preg_match('/^#[0-9a-fA-F]{6}$/', $primary)) {
-        dolibarr_set_const($db, 'DOLIMEET_PROGRAMME_COLOR_PRIMARY', $primary, 'chaine', 0, '', $conf->entity);
+        dolibarr_set_const($db, 'DOLIOPI_PROGRAMME_COLOR_PRIMARY', $primary, 'chaine', 0, '', $conf->entity);
     }
     if ($accent !== '' && preg_match('/^#[0-9a-fA-F]{6}$/', $accent)) {
-        dolibarr_set_const($db, 'DOLIMEET_PROGRAMME_COLOR_ACCENT', $accent, 'chaine', 0, '', $conf->entity);
+        dolibarr_set_const($db, 'DOLIOPI_PROGRAMME_COLOR_ACCENT', $accent, 'chaine', 0, '', $conf->entity);
     }
-    dolibarr_set_const($db, 'DOLIMEET_PROGRAMME_COMPLAINT_TEXT', $text, 'chaine', 0, '', $conf->entity);
+    dolibarr_set_const($db, 'DOLIOPI_PROGRAMME_COMPLAINT_TEXT', $text, 'chaine', 0, '', $conf->entity);
 
     setEventMessages($langs->trans('SavedConfig'), []);
     header('Location: ' . $_SERVER['PHP_SELF']);
@@ -101,14 +101,14 @@ $help_url = 'FR:Module_DoliMeet';
 
 saturne_header(0, '', $title, $help_url);
 
-$linkBack = '<a href="' . ($backtopage ?: dol_buildpath('/dolimeet/admin/setup.php', 1)) . '">' . $langs->trans('ProgBackToModuleSetup') . '</a>';
+$linkBack = '<a href="' . ($backtopage ?: dol_buildpath('/doliopi/admin/setup.php', 1)) . '">' . $langs->trans('ProgBackToModuleSetup') . '</a>';
 print load_fiche_titre($title, $linkBack, 'title_setup');
 
-$head = dolimeet_admin_prepare_head();
-print dol_get_fiche_head($head, 'settings', $title, -1, 'dolimeet_color@dolimeet');
+$head = doliopi_admin_prepare_head();
+print dol_get_fiche_head($head, 'settings', $title, -1, 'doliopi_color@doliopi');
 
-$hasSchemas = dolimeet_programme_has_schemas_module();
-$schema     = $hasSchemas ? dolimeet_programme_get_schema() : null;
+$hasSchemas = doliopi_programme_has_schemas_module();
+$schema     = $hasSchemas ? doliopi_programme_get_schema() : null;
 
 print load_fiche_titre($langs->trans('ProgTypologyStatusTitle'), '', '');
 
@@ -135,7 +135,7 @@ print '</tr>';
 
 print '<tr class="oddeven">';
 print '<td>' . $langs->trans('ProgTypologyUuid') . '</td>';
-print '<td><code>' . dol_escape_htmltag(DOLIMEET_PROGRAMME_SCHEMA_UUID) . '</code></td>';
+print '<td><code>' . dol_escape_htmltag(DOLIOPI_PROGRAMME_SCHEMA_UUID) . '</code></td>';
 print '</tr>';
 
 print '</table>';
@@ -159,23 +159,23 @@ print '<td class="titlefield">' . $langs->trans('Parameter') . '</td>';
 print '<td>' . $langs->trans('Value') . '</td>';
 print '</tr>';
 
-$primaryColor = getDolGlobalString('DOLIMEET_PROGRAMME_COLOR_PRIMARY', '#1e2a3a');
-$accentColor  = getDolGlobalString('DOLIMEET_PROGRAMME_COLOR_ACCENT', '#e4572e');
-$complaint    = getDolGlobalString('DOLIMEET_PROGRAMME_COMPLAINT_TEXT', '');
+$primaryColor = getDolGlobalString('DOLIOPI_PROGRAMME_COLOR_PRIMARY', '#1e2a3a');
+$accentColor  = getDolGlobalString('DOLIOPI_PROGRAMME_COLOR_ACCENT', '#e4572e');
+$complaint    = getDolGlobalString('DOLIOPI_PROGRAMME_COMPLAINT_TEXT', '');
 
 print '<tr class="oddeven">';
 print '<td>' . $langs->trans('ProgColorPrimary') . '</td>';
-print '<td><input type="color" name="DOLIMEET_PROGRAMME_COLOR_PRIMARY" value="' . dol_escape_htmltag($primaryColor) . '"> <code>' . dol_escape_htmltag($primaryColor) . '</code></td>';
+print '<td><input type="color" name="DOLIOPI_PROGRAMME_COLOR_PRIMARY" value="' . dol_escape_htmltag($primaryColor) . '"> <code>' . dol_escape_htmltag($primaryColor) . '</code></td>';
 print '</tr>';
 
 print '<tr class="oddeven">';
 print '<td>' . $langs->trans('ProgColorAccent') . '</td>';
-print '<td><input type="color" name="DOLIMEET_PROGRAMME_COLOR_ACCENT" value="' . dol_escape_htmltag($accentColor) . '"> <code>' . dol_escape_htmltag($accentColor) . '</code></td>';
+print '<td><input type="color" name="DOLIOPI_PROGRAMME_COLOR_ACCENT" value="' . dol_escape_htmltag($accentColor) . '"> <code>' . dol_escape_htmltag($accentColor) . '</code></td>';
 print '</tr>';
 
 print '<tr class="oddeven">';
 print '<td>' . $langs->trans('ProgComplaintText') . '</td>';
-print '<td><textarea name="DOLIMEET_PROGRAMME_COMPLAINT_TEXT" rows="2" class="quatrevingtpercent">' . dol_escape_htmltag($complaint) . '</textarea></td>';
+print '<td><textarea name="DOLIOPI_PROGRAMME_COMPLAINT_TEXT" rows="2" class="quatrevingtpercent">' . dol_escape_htmltag($complaint) . '</textarea></td>';
 print '</tr>';
 
 print '</table>';
