@@ -289,6 +289,19 @@ BillingContacts                       = Contract billing
 FollowUpContacts                      = Contract follow-up
 ContractInvoicing                     = Invoicing
 ContractPayment                       = Payment
+ContractParticipants                  = Participants
+ContractAdministrative                = Administrative
+ContractRoleTrainer                   = Trainer
+ContractRoleTrainers                  = Trainers
+ContractRoleTrainees                  = Trainees
+ContractRoleBilling                   = Sponsor
+ContractRoleCustomer                  = Customer
+ContractRolesToComplete               = %s to complete
+ContractAddTrainer                    = Add a trainer
+ContractAddTrainees                   = Add trainees
+ContractAddBilling                    = Add the billing contact
+ContractAddCustomer                   = Add the follow-up contact
+ContractOpenLink                      = Open
 
 #
 # Public interface
@@ -296,7 +309,6 @@ ContractPayment                       = Payment
 
 # Data
 PublicAddContact            = Trainee registration
-PublicAddContactLink        = Trainee registration link
 PublicAddContactClosed      = Online trainee registration is closed. Contact your training organisation.
 PublicContactTrainingSessions = Training sessions
 NoTrainingSessionPlannedYet = The dates of the sessions are not set yet.
