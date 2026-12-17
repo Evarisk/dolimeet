@@ -17,17 +17,17 @@
 
 /**
  * \file    view/session/session_list.php
- * \ingroup dolimeet
+ * \ingroup doliopi
  * \brief   List page for session
  */
 
-// Load DoliMeet environment
-if (file_exists('../../dolimeet.main.inc.php')) {
-    require_once __DIR__ . '/../../dolimeet.main.inc.php';
-} elseif (file_exists('../../../dolimeet.main.inc.php')) {
-    require_once __DIR__ . '/../../../dolimeet.main.inc.php';
+// Load Doliopi environment
+if (file_exists('../../doliopi.main.inc.php')) {
+    require_once __DIR__ . '/../../doliopi.main.inc.php';
+} elseif (file_exists('../../../doliopi.main.inc.php')) {
+    require_once __DIR__ . '/../../../doliopi.main.inc.php';
 } else {
-    die('Include of dolimeet main fails');
+    die('Include of doliopi main fails');
 }
 
 // Get module parameters
@@ -38,7 +38,7 @@ if (isModEnabled('categorie')) {
     require_once DOL_DOCUMENT_ROOT . '/categories/class/categorie.class.php';
 }
 
-// load DoliMeet libraries
+// load Doliopi libraries
 require_once __DIR__ . '/../../class/session.class.php';
 
 // $objectType vient de l'URL et sert a construire le chemin d'inclusion ci-dessous : sans ce
@@ -47,7 +47,7 @@ require_once __DIR__ . '/../../class/session.class.php';
 if (!in_array($objectType, array_merge(Session::SESSION_TYPES, ['session']), true)) {
     $langs->load('errors');
     setEventMessages($langs->trans('ErrorBadValueForParameter', $objectType, 'object_type'), null, 'errors');
-    header('Location: ' . dol_buildpath('/dolimeet/dolimeetindex.php', 1) . '?mainmenu=dolimeet');
+    header('Location: ' . dol_buildpath('/doliopi/doliopiindex.php', 1) . '?mainmenu=doliopi');
     exit;
 }
 
@@ -278,7 +278,7 @@ if (empty($resHook)) {
     // Mass actions
     $objectclass = 'Session';
     $objectlabel = 'Session';
-    $uploaddir   = $conf->dolimeet->dir_output;
+    $uploaddir   = $conf->doliopi->dir_output;
 
     require_once DOL_DOCUMENT_ROOT . '/core/actions_massactions.inc.php';
 
@@ -337,12 +337,12 @@ if (empty($resHook)) {
     // Mass actions archive
     require_once dol_buildpath('/saturne/core/tpl/actions/list_massactions.tpl.php');
 
-    // Download PDF mass action, offered by ActionsDolimeet::addMoreMassActions(): one zip with the PDF of every selected session.
+    // Download PDF mass action, offered by ActionsDoliopi::addMoreMassActions(): one zip with the PDF of every selected session.
     // An empty selection is already reported by actions_massactions.inc.php
     if ($massaction == 'downloadpdf' && $object->element == 'trainingsession' && $permissionToRead) {
-        require_once __DIR__ . '/../../lib/dolimeet_trainingsession.lib.php';
+        require_once __DIR__ . '/../../lib/doliopi_trainingsession.lib.php';
 
-        $zipFile = $conf->dolimeet->dir_temp . '/' . uniqid('trainingsessionpdf_') . '.zip';
+        $zipFile = $conf->doliopi->dir_temp . '/' . uniqid('trainingsessionpdf_') . '.zip';
         $nbFiles = trainingsession_zip_pdf_documents($toselect, $zipFile);
         if ($nbFiles > 0) {
             $zipName = dol_sanitizeFileName(str_replace(' ', '_', $langs->transnoentities('Trainingsessions'))) . '_' . dol_print_date(dol_now(), 'dayhourlog') . '.zip';
@@ -358,15 +358,15 @@ if (empty($resHook)) {
         }
     }
 
-    // Signature emails mass action (#817), offered by ActionsDolimeet::addMoreMassActions() and confirmed through
-    // ActionsDolimeet::doPreMassActions(): each attendant who has not signed gets its own signature email
+    // Signature emails mass action (#817), offered by ActionsDoliopi::addMoreMassActions() and confirmed through
+    // ActionsDoliopi::doPreMassActions(): each attendant who has not signed gets its own signature email
     // Confirmation and selection read from the request: $confirm and $toselect are filled by saturne_load_list_parameters(),
     // out of PHPStan's sight
     $selectedSessionIds = array_map('intval', GETPOST('toselect', 'array'));
     if ($action == 'sendsignatureemails' && GETPOST('confirm', 'alpha') == 'yes' && $permissiontoadd && !empty($selectedSessionIds) && in_array($object->element, ['trainingsession', 'meeting', 'audit'])) {
-        require_once __DIR__ . '/../../lib/dolimeet_function.lib.php';
+        require_once __DIR__ . '/../../lib/doliopi_function.lib.php';
 
-        $sendResult = dolimeet_send_signature_emails($selectedSessionIds, $object->element);
+        $sendResult = doliopi_send_signature_emails($selectedSessionIds, $object->element);
 
         if (!empty($sendResult['noSetup'])) {
             setEventMessages($sendResult['noSetup'], [], 'warnings');
@@ -427,7 +427,7 @@ saturne_header(0,'', $title, $helpUrl, '', 0, 0, [], [], '', 'mod-' . $object->m
 //if ($searchSocietyAttendants > 0) {
 //    $sql .= ' AND t.rowid = search_society_attendants.fk_object ';
 //}
-//if (!$user->rights->dolimeet->$objectType->read && $user->rights->dolimeet->assignedtome->$objectType) {
+//if (!$user->rights->doliopi->$objectType->read && $user->rights->doliopi->assignedtome->$objectType) {
 //    $sql .= ' AND t.rowid = search_assignedtome.fk_object ';
 //}
 
@@ -444,8 +444,8 @@ if (!empty($fromType) && $fromID > 0) {
 
     $moreUrlParameters = '&fromtype=' . urlencode($fromType) . '&fromid=' . urlencode($fromID);
     if ($fromType == 'product') {
-        $moreUrlParameters .= '&model=on&element_type=service&fk_project=' . getDolGlobalInt('DOLIMEET_TRAININGSESSION_TEMPLATES_PROJECT') . '&fk_element=' . $fromID;
-        $formMoreParams     = ['model' => 'on', 'element_type' => 'service', 'fk_project' => getDolGlobalInt('DOLIMEET_TRAININGSESSION_TEMPLATES_PROJECT'), 'fk_element' => $fromID];
+        $moreUrlParameters .= '&model=on&element_type=service&fk_project=' . getDolGlobalInt('DOLIOPI_TRAININGSESSION_TEMPLATES_PROJECT') . '&fk_element=' . $fromID;
+        $formMoreParams     = ['model' => 'on', 'element_type' => 'service', 'fk_project' => getDolGlobalInt('DOLIOPI_TRAININGSESSION_TEMPLATES_PROJECT'), 'fk_element' => $fromID];
     }
     $formMoreParams = ['fromtype' => $fromType, 'fromid' => $fromID];
     $statusMode = 3;
@@ -474,7 +474,7 @@ if ($object->element == 'session' || !empty($fromType) && $fromID > 0) {
     $newCardButton = $form->selectarray('object_type_select', $objectTypes, $object->element, ($fromType != 'contrat' ? $langs->trans('SelectSessionType') : ''));
 }
 //$helpText = ($objectType != 'session' ? '' : $langs->trans('SelectSessionType'));
-$createUrl = dol_buildpath('/dolimeet/view/session/session_card.php', 1) . '?action=create' . $moreUrlParameters;
+$createUrl = dol_buildpath('/doliopi/view/session/session_card.php', 1) . '?action=create' . $moreUrlParameters;
 //$status  = ($objectType != 'session' ? $permissiontoadd : -2);
 
 ////                if ($resource['label'] == 'InternalAttendants') {

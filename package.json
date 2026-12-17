@@ -1,8 +1,8 @@
 {
   "scripts": {
-    "build": "node ../saturne/build-assets.js --module=dolimeet",
-    "watch": "node ../saturne/build-assets.js --module=dolimeet --watch",
-    "start": "node ../saturne/build-assets.js --module=dolimeet --watch"
+    "build": "node ../saturne/build-assets.js --module=doliopi",
+    "watch": "node ../saturne/build-assets.js --module=doliopi --watch",
+    "start": "node ../saturne/build-assets.js --module=doliopi --watch"
   },
   "author": "Evarisk",
   "contributors": [

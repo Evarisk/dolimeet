@@ -10,7 +10,7 @@
             "label": "ProgSepGeneral",
             "type": "separate",
             "pos": 100,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "1",
             "printable": 0
@@ -21,7 +21,7 @@
             "type": "varchar",
             "size": "255",
             "pos": 110,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1,
@@ -33,7 +33,7 @@
             "type": "varchar",
             "size": "255",
             "pos": 120,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -48,7 +48,7 @@
                 }
             },
             "pos": 130,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -59,7 +59,7 @@
             "type": "varchar",
             "size": "255",
             "pos": 140,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -70,7 +70,7 @@
             "type": "varchar",
             "size": "255",
             "pos": 150,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -81,7 +81,7 @@
             "type": "varchar",
             "size": "255",
             "pos": 160,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -91,7 +91,7 @@
             "label": "ProgSepLogistics",
             "type": "separate",
             "pos": 200,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "1",
             "printable": 0
@@ -102,7 +102,7 @@
             "type": "varchar",
             "size": "255",
             "pos": 210,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -113,7 +113,7 @@
             "type": "varchar",
             "size": "255",
             "pos": 220,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -124,7 +124,7 @@
             "type": "varchar",
             "size": "255",
             "pos": 230,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -135,7 +135,7 @@
             "type": "varchar",
             "size": "255",
             "pos": 240,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -146,7 +146,7 @@
             "type": "int",
             "size": "10",
             "pos": 250,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -157,7 +157,7 @@
             "type": "int",
             "size": "10",
             "pos": 260,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -168,7 +168,7 @@
             "type": "varchar",
             "size": "255",
             "pos": 270,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -178,7 +178,7 @@
             "label": "ProgSepPedagogy",
             "type": "separate",
             "pos": 300,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "1",
             "printable": 0
@@ -188,7 +188,7 @@
             "label": "ProgObjective",
             "type": "html",
             "pos": 310,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1,
@@ -200,7 +200,7 @@
             "type": "html",
             "help": "ProgOperationalObjectivesHelp",
             "pos": 320,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1,
@@ -211,7 +211,7 @@
             "label": "ProgTargetAudience",
             "type": "html",
             "pos": 330,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -221,7 +221,7 @@
             "label": "ProgPrerequisites",
             "type": "html",
             "pos": 340,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -231,7 +231,7 @@
             "label": "ProgPositioning",
             "type": "html",
             "pos": 350,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -241,7 +241,7 @@
             "label": "ProgRegistration",
             "type": "html",
             "pos": 360,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -251,7 +251,7 @@
             "label": "ProgFunding",
             "type": "html",
             "pos": 370,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -261,7 +261,7 @@
             "label": "ProgSepModalities",
             "type": "separate",
             "pos": 400,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "1",
             "printable": 0
@@ -271,7 +271,7 @@
             "label": "ProgMethods",
             "type": "html",
             "pos": 410,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -281,7 +281,7 @@
             "label": "ProgEvaluation",
             "type": "html",
             "pos": 420,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -293,7 +293,7 @@
             "size": "10",
             "help": "ProgValidationThresholdHelp",
             "pos": 430,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -303,7 +303,7 @@
             "label": "ProgAccessibility",
             "type": "html",
             "pos": 440,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
@@ -313,7 +313,7 @@
             "label": "ProgTrainer",
             "type": "html",
             "pos": 450,
-            "langs": "dolimeet@dolimeet",
+            "langs": "doliopi@doliopi",
             "alwayseditable": 1,
             "list": "4",
             "printable": 1
