@@ -1,0 +1,224 @@
+// Participants of a training agreement, in the status area of the contract card (core/tpl/dolimeet_contract_participants.tpl.php)
+// Same look as the public page where the customer registers the trainees (_public-contact.scss): bands of the groups
+// like the header of its table, rows split by a lavender line, counts in light blue badges
+// A role without contact is in red, and its group says how many are missing: it has to be seen at first glance
+// Under .statusref: eldy pads its images and colors its links with the same weight as a single class
+
+@use "sass:color";
+
+// Palette of Evarisk (evarisk.com/logo), the same as the public page
+$contract-participants__blue: #2d4b9b;
+$contract-participants__lavender: #b7b5db;
+$contract-participants__light-blue: #e1f4ff;
+
+// Missing roles
+$contract-participants__red: #c0392b;
+$contract-participants__red-bar: #d9534f;
+$contract-participants__red-border: #e8a19b;
+$contract-participants__red-badge: #fdeceb;
+$contract-participants__red-row: #fdf4f3;
+
+// Columns: picto, role, value. The rows are subgrids: their side padding is taken on the first and last columns
+$contract-participants__padding: 12px;
+$contract-participants__picto-width: 18px;
+
+.statusref .dolimeet-participants {
+  display: grid;
+  grid-template-columns: ($contract-participants__picto-width + $contract-participants__padding) max-content minmax(0, 1fr);
+  column-gap: 10px;
+  box-sizing: border-box;
+  width: 440px;
+  max-width: 100%;
+  margin: 10px 0 12px auto;
+  overflow: hidden;
+  border: 1px solid $contract-participants__lavender;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+
+  a,
+  a:visited,
+  a i {
+    color: $contract-participants__blue;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  // Title of a group, then how many of its roles have no contact
+  .dolimeet-participants__group {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px $contract-participants__padding;
+    border-bottom: 1px solid $contract-participants__lavender;
+    background: $contract-participants__light-blue;
+  }
+
+  .dolimeet-participants__row + .dolimeet-participants__group {
+    border-top: 1px solid $contract-participants__lavender;
+  }
+
+  .dolimeet-participants__group-title {
+    color: $contract-participants__blue;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  img.dolimeet-participants__logo {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    padding: 0;
+    vertical-align: -4px;
+  }
+
+  .dolimeet-participants__to-complete {
+    padding: 0 8px;
+    border-radius: 1em;
+    background: $contract-participants__red-badge;
+    color: $contract-participants__red;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 17px;
+  }
+
+  .dolimeet-participants__row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: 6px $contract-participants__padding;
+
+    + .dolimeet-participants__row {
+      border-top: 1px solid rgba($contract-participants__lavender, 0.5);
+    }
+
+    > i {
+      color: $contract-participants__blue;
+      text-align: center;
+    }
+  }
+
+  // Browsers without subgrid: same columns, the role one fixed
+  @supports not (grid-template-columns: subgrid) {
+    .dolimeet-participants__row {
+      grid-template-columns: $contract-participants__picto-width 150px minmax(0, 1fr);
+      column-gap: 10px;
+    }
+  }
+
+  .dolimeet-participants__role {
+    color: rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
+  }
+
+  .dolimeet-participants__value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dolimeet-participants__count {
+    display: inline-block;
+    box-sizing: border-box;
+    min-width: 1.8em;
+    margin-left: 4px;
+    padding: 0 0.5em;
+    border-radius: 1em;
+    background: $contract-participants__light-blue;
+    color: $contract-participants__blue;
+    font-size: 12px;
+    line-height: 1.8em;
+    text-align: center;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  // Role without contact: button to the contacts tab
+  .dolimeet-participants__add {
+    display: inline-block;
+    padding: 1px 10px;
+    border: 1px dashed $contract-participants__red-border;
+    border-radius: 1em;
+    background: #fff;
+    font-size: 13px;
+
+    &,
+    i {
+      color: $contract-participants__red;
+    }
+
+    &:hover {
+      border-color: $contract-participants__red;
+      text-decoration: none;
+    }
+  }
+
+  .dolimeet-participants__row--missing {
+    background: $contract-participants__red-row;
+    box-shadow: inset 3px 0 0 $contract-participants__red-bar;
+
+    .dolimeet-participants__role {
+      color: $contract-participants__red;
+    }
+
+    .dolimeet-participants__count {
+      background: $contract-participants__red-badge;
+      color: $contract-participants__red;
+      font-weight: 600;
+    }
+  }
+
+  // Link of the trainee registration: open it, or copy it with the clipboard script of Dolibarr
+  .dolimeet-participants__pill,
+  .clipboardCP {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 4px;
+    padding: 1px 10px;
+    border-radius: 1em;
+    background: $contract-participants__light-blue;
+    color: $contract-participants__blue;
+    font-size: 13px;
+    vertical-align: middle;
+    cursor: pointer;
+
+    &:hover {
+      background: color.adjust($contract-participants__light-blue, $lightness: -4%);
+      text-decoration: none;
+    }
+  }
+
+  .dolimeet-participants__pill i {
+    margin-right: 5px;
+  }
+
+  // The clipboard icon (and the tick once copied) before the text, as the icon of the other button. Its glyph is
+  // narrower than its box: a smaller margin for the same space to the text
+  .clipboardCP {
+    .clipboardCPButton,
+    .clipboardCPTick {
+      order: -1;
+      margin-right: 3px;
+      padding-left: 0;
+      color: $contract-participants__blue;
+      opacity: 1;
+    }
+
+    .clipboardCPValueToPrint {
+      cursor: pointer;
+    }
+  }
+}
