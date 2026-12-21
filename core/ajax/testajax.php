@@ -19,7 +19,7 @@
 
 /**
  * \file    core/ajax/testajax.php
- * \ingroup dolimeet
+ * \ingroup doliopi
  * \brief   Switch "Mandatory signature" of a contact of an object (llx_element_contact.mandatory_signature), set from the
  *          contacts tab of the object
  */
@@ -51,7 +51,7 @@ if (file_exists('../../../../main.inc.php')) {
 } elseif (file_exists('../../../../../main.inc.php')) {
     require '../../../../../main.inc.php';
 } else {
-    die('Include of dolimeet main fails');
+    die('Include of doliopi main fails');
 }
 require_once DOL_DOCUMENT_ROOT . '/contact/class/contact.class.php';
 

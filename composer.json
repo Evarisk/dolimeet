@@ -1,6 +1,6 @@
 {
-    "name": "evarisk/dolimeet",
-    "description": "DoliMeet module for Dolibarr ERP",
+    "name": "evarisk/doliopi",
+    "description": "Doliopi module for Dolibarr ERP",
     "type": "project",
     "license": "GPL-3.0-or-later",
     "require": {

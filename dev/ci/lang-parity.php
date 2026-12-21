@@ -17,7 +17,7 @@
 
 /**
  * \file    dev/ci/lang-parity.php
- * \ingroup dolimeet
+ * \ingroup doliopi
  * \brief   Fail when a key exists in en_US but not in fr_FR.
  *
  * Dolibarr falls back to en_US when the current language file has no entry for a key. A key

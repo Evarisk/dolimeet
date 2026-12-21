@@ -1,4 +1,4 @@
-# DoliMeet sur [DOLIBARR ERP CRM](https://dolibarr.org)
+# Doliopi sur [DOLIBARR ERP CRM](https://dolibarr.org)
 
 ## Informations
 
@@ -19,9 +19,9 @@
 ## Liens
 
 - Support & Assistance : [Forum dolibarr.fr](https://dolibarr.fr) / Par mail à technique@evarisk.com
-- Demo : [Demo DoliMeet](https://demodoli.digirisk.com) - ID: demo - Password: demo
-- Documentation : [Wiki DoliMeet](https://wiki.dolibarr.org/index.php/Module_DoliMeet)
-- Projet GitHub : [Projet DoliMeet](https://github.com/Evarisk/dolimeet/projects?query=is%3Aopen)
+- Demo : [Demo Doliopi](https://demodoli.digirisk.com) - ID: demo - Password: demo
+- Documentation : [Wiki Doliopi](https://wiki.dolibarr.org/index.php/Module_DoliMeet)
+- Projet GitHub : [Projet Doliopi](https://github.com/Evarisk/dolimeet/projects?query=is%3Aopen)
 - Saturne Framework : [Télécharger Saturne](https://dolistore.com/fr/modules/1906-Saturne.html)
 - D'autres modules développés par Evarisk disponibles sur [DoliStore.com](https://dolistore.com)
 
@@ -41,7 +41,7 @@
 ### Méthode 1 :
 
 - Depuis le menu "Déployer/Installer un module externe" de Dolibarr :
-- Glisser l'archive ZIP 'module_dolimeet-X.Y.Z' et cliquer sur "ENVOYER FICHIER"
+- Glisser l'archive ZIP 'module_doliopi-X.Y.Z' et cliquer sur "ENVOYER FICHIER"
 - Glisser l'archive ZIP 'module_saturne-X.Y.Z' et cliquer sur "ENVOYER FICHIER"
 - Activer le module dans la liste des Modules/Applications installés
 
@@ -49,7 +49,24 @@
 
 - Dans le dossier "dolibarr/htdocs/custom" copier la ligne suivante :
 ``` 
-git clone -b main https://github.com/Evarisk/dolimeet.git dolimeet
+git clone -b main https://github.com/Evarisk/dolimeet.git doliopi
 git clone -b main https://github.com/Evarisk/saturne.git saturne
 ```
 - Activer le module dans la liste des Modules/Applications installés
+
+## Passer de DoliMeet à Doliopi
+
+Doliopi est le nouveau nom de DoliMeet. Le numéro du module ne change pas, les droits déjà donnés aux utilisateurs et aux groupes restent en place.
+
+- Sauvegarder la base de données et le dossier des documents
+- Mettre à jour Saturne
+- Dans "dolibarr/htdocs/custom", supprimer le dossier "dolimeet" et déposer le dossier "doliopi" : les deux ne doivent pas rester ensemble
+- Activer Doliopi dans la liste des Modules/Applications installés, une seule fois même avec plusieurs entités
+
+L'activation reprend les sessions, les réglages, les documents, les modèles, les signatures, les menus et les liens de DoliMeet. Si elle est refusée, le message indique ce qui bloque : corriger, puis activer de nouveau.
+
+Les liens courts d'inscription et les liens de signature déjà envoyés continuent de fonctionner. Pour les liens longs, qui contiennent "/custom/dolimeet/", ajouter cette règle à la configuration d'Apache :
+
+```
+RedirectMatch 302 ^(.*)/custom/dolimeet/(.*)$ $1/custom/doliopi/$2
+```

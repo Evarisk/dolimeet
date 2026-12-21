@@ -17,25 +17,25 @@
 
 /**
  * \file    admin/questionnaire.php
- * \ingroup dolimeet
- * \brief   DoliMeet questionnaire config page
+ * \ingroup doliopi
+ * \brief   Doliopi questionnaire config page
  */
 
-// Load DoliMeet environment
-if (file_exists('../dolimeet.main.inc.php')) {
-    require_once __DIR__ . '/../dolimeet.main.inc.php';
-} elseif (file_exists('../../dolimeet.main.inc.php')) {
-    require_once __DIR__ . '/../../dolimeet.main.inc.php';
+// Load Doliopi environment
+if (file_exists('../doliopi.main.inc.php')) {
+    require_once __DIR__ . '/../doliopi.main.inc.php';
+} elseif (file_exists('../../doliopi.main.inc.php')) {
+    require_once __DIR__ . '/../../doliopi.main.inc.php';
 } else {
-    die('Include of dolimeet main fails');
+    die('Include of doliopi main fails');
 }
 
 // Load Dolibarr libraries
 require_once DOL_DOCUMENT_ROOT . '/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT . '/cron/class/cronjob.class.php';
 
-// Load DoliMeet libraries
-require_once __DIR__ . '/../lib/dolimeet.lib.php';
+// Load Doliopi libraries
+require_once __DIR__ . '/../lib/doliopi.lib.php';
 
 // Global variables definitions
 global $conf, $db, $langs, $user;
@@ -51,7 +51,7 @@ $backtopage = GETPOST('backtopage', 'alpha');
 $form = new Form($db);
 
 // Security check - Protection if external user
-$permissiontoread = $user->rights->dolimeet->adminpage->read;
+$permissiontoread = $user->rights->doliopi->adminpage->read;
 saturne_check_access($permissiontoread);
 
 /*
@@ -62,7 +62,7 @@ if ($action == 'set_satisfaction_survey') {
     $satisfactionSurveys = ['sessiontrainer', 'trainee', 'customer', 'billing'];
     foreach ($satisfactionSurveys as $satisfactionSurvey) {
         $satisfactionSurveyID = GETPOST($satisfactionSurvey . '_satisfaction_survey_model');
-        $confName             = 'DOLIMEET_' . dol_strtoupper($satisfactionSurvey) . '_SATISFACTION_SURVEY_SHEET';
+        $confName             = 'DOLIOPI_' . dol_strtoupper($satisfactionSurvey) . '_SATISFACTION_SURVEY_SHEET';
         if ($satisfactionSurveyID != getDolGlobalInt($confName)) {
             dolibarr_set_const($db, $confName, $satisfactionSurveyID, 'integer', 0, '', $conf->entity);
         }
@@ -70,8 +70,8 @@ if ($action == 'set_satisfaction_survey') {
         // One mail model to hand the questionnaire over, one to chase it: the survey is sent and
         // reminded per role, so each role names its own
         $mailTemplateConfNames = [
-            'DOLIMEET_' . dol_strtoupper($satisfactionSurvey) . '_SATISFACTION_SURVEY_EMAIL_TEMPLATE'          => $satisfactionSurvey . '_satisfaction_survey_email_template',
-            'DOLIMEET_' . dol_strtoupper($satisfactionSurvey) . '_SATISFACTION_SURVEY_REMINDER_EMAIL_TEMPLATE' => $satisfactionSurvey . '_satisfaction_survey_reminder_email_template'
+            'DOLIOPI_' . dol_strtoupper($satisfactionSurvey) . '_SATISFACTION_SURVEY_EMAIL_TEMPLATE'          => $satisfactionSurvey . '_satisfaction_survey_email_template',
+            'DOLIOPI_' . dol_strtoupper($satisfactionSurvey) . '_SATISFACTION_SURVEY_REMINDER_EMAIL_TEMPLATE' => $satisfactionSurvey . '_satisfaction_survey_reminder_email_template'
         ];
         foreach ($mailTemplateConfNames as $mailTemplateConfName => $mailTemplateInputName) {
             $mailTemplateID = max(0, GETPOSTINT($mailTemplateInputName));
@@ -88,8 +88,8 @@ if ($action == 'set_satisfaction_survey') {
 
 if ($action == 'set_survey_reminder') {
     // A delay of zero would chase on every run, a maximum of zero is the way to turn the reminder off
-    dolibarr_set_const($db, 'DOLIMEET_SATISFACTION_SURVEY_REMINDER_DELAY', max(1, GETPOSTINT('survey_reminder_delay')), 'integer', 0, '', $conf->entity);
-    dolibarr_set_const($db, 'DOLIMEET_SATISFACTION_SURVEY_REMINDER_MAX', max(0, GETPOSTINT('survey_reminder_max')), 'integer', 0, '', $conf->entity);
+    dolibarr_set_const($db, 'DOLIOPI_SATISFACTION_SURVEY_REMINDER_DELAY', max(1, GETPOSTINT('survey_reminder_delay')), 'integer', 0, '', $conf->entity);
+    dolibarr_set_const($db, 'DOLIOPI_SATISFACTION_SURVEY_REMINDER_MAX', max(0, GETPOSTINT('survey_reminder_max')), 'integer', 0, '', $conf->entity);
 
     setEventMessage('SavedConfig');
     header('Location: ' . $_SERVER['PHP_SELF']);
@@ -100,7 +100,7 @@ if ($action == 'set_survey_reminder') {
  * View
  */
 
-$title    = $langs->trans('ModuleSetup', 'DoliMeet');
+$title    = $langs->trans('ModuleSetup', 'Doliopi');
 $help_url = 'FR:Module_DoliMeet';
 
 saturne_header(0, '', $title, $help_url);
@@ -111,8 +111,8 @@ $linkBack = '<a href="' . ($backtopage ?: DOL_URL_ROOT . '/admin/modules.php?res
 print load_fiche_titre($title, $linkBack, 'title_setup');
 
 // Configuration header
-$head = dolimeet_admin_prepare_head();
-print saturne_get_tabs_head($head, 'questionnaire', $title, 'dolimeet_color@dolimeet');
+$head = doliopi_admin_prepare_head();
+print saturne_get_tabs_head($head, 'questionnaire', $title, 'doliopi_color@doliopi');
 
 if (!isModEnabled('digiquali') || version_compare(getDolGlobalString('DIGIQUALI_VERSION'), '1.11.0', '<')) {
     print '<div class="warning">' . $langs->trans('SurveyReminderDigiQualiRequired') . '</div>';
@@ -149,7 +149,7 @@ if (is_array($mailTemplateRecords)) {
 }
 
 // Until a model is picked, the survey mail keeps the one the module registered on activation
-$defaultMailTemplates = json_decode(getDolGlobalString('DOLIMEET_EMAIL_TEMPLATE_SATISFACTION_SURVEY'), true);
+$defaultMailTemplates = json_decode(getDolGlobalString('DOLIOPI_EMAIL_TEMPLATE_SATISFACTION_SURVEY'), true);
 
 print '<table class="noborder centpercent">';
 print '<tr class="liste_titre">';
@@ -170,12 +170,12 @@ foreach ($satisfactionSurveys as $satisfactionSurveyRole => $satisfactionSurvey)
     print $form->textwithpicto(img_picto('', 'fontawesome_fa-' . $satisfactionSurvey['picto'] . '_fas', 'class="pictofixedwidth"') . $langs->trans(ucfirst($satisfactionSurveyRole) . 'SatisfactionSurvey'), $langs->transnoentities(ucfirst($satisfactionSurveyRole) . 'SatisfactionSurveyDescription'));
     print '</td>';
     print '<td class="minwidth400 maxwidth500">';
-    $confName = 'DOLIMEET_' . dol_strtoupper($satisfactionSurveyRole) . '_SATISFACTION_SURVEY_SHEET';
+    $confName = 'DOLIOPI_' . dol_strtoupper($satisfactionSurveyRole) . '_SATISFACTION_SURVEY_SHEET';
     print img_picto($langs->trans('Sheet'), $sheet->picto, 'class="pictofixedwidth"') . $sheet->selectSheetList(getDolGlobalInt($confName), $satisfactionSurveyRole . '_satisfaction_survey_model', 's.type = "survey" AND s.status = ' . Sheet::STATUS_LOCKED, '1', 0, 0, [], '', 0, 0, 'minwidth400 maxwidth500');
     print '</td>';
 
-    $mailTemplateConfName = 'DOLIMEET_' . dol_strtoupper($satisfactionSurveyRole) . '_SATISFACTION_SURVEY_EMAIL_TEMPLATE';
-    $reminderConfName     = 'DOLIMEET_' . dol_strtoupper($satisfactionSurveyRole) . '_SATISFACTION_SURVEY_REMINDER_EMAIL_TEMPLATE';
+    $mailTemplateConfName = 'DOLIOPI_' . dol_strtoupper($satisfactionSurveyRole) . '_SATISFACTION_SURVEY_EMAIL_TEMPLATE';
+    $reminderConfName     = 'DOLIOPI_' . dol_strtoupper($satisfactionSurveyRole) . '_SATISFACTION_SURVEY_REMINDER_EMAIL_TEMPLATE';
     $selectedMailTemplate = max(0, getDolGlobalInt($mailTemplateConfName)) ?: (int) ($defaultMailTemplates[$satisfactionSurveyRole] ?? 0);
 
     print '<td class="minwidth200 maxwidth300">';
@@ -195,7 +195,7 @@ print load_fiche_titre($langs->trans('SurveyReminder'), '', '', 0, 'survey_remin
 
 // The reminder only ever leaves once the scheduled job runs: say so where it is configured
 $cronJob     = new Cronjob($db);
-$result      = $cronJob->fetch(0, 'DoliMeetSurveyReminder', 'sendSatisfactionSurveyReminders');
+$result      = $cronJob->fetch(0, 'DoliopiSurveyReminder', 'sendSatisfactionSurveyReminders');
 $cronJobLink = '<a href="' . dol_buildpath('/cron/card.php', 1) . '?id=' . $cronJob->id . '">' . $langs->transnoentities('SurveyReminderCronLink') . '</a>';
 if ($result <= 0 || $cronJob->id <= 0) {
     print '<div class="warning">' . $langs->transnoentities('SurveyReminderCronNotInstalled') . '</div>';
@@ -216,12 +216,12 @@ print '<td>' . $langs->trans('Value') . '</td>';
 print '</tr>';
 
 print '<tr class="oddeven"><td>' . $langs->trans('SurveyReminderDelay') . '</td>';
-print '<td><input type="number" min="1" class="width75" name="survey_reminder_delay" value="' . (getDolGlobalInt('DOLIMEET_SATISFACTION_SURVEY_REMINDER_DELAY') ?: 7) . '"></td></tr>';
+print '<td><input type="number" min="1" class="width75" name="survey_reminder_delay" value="' . (getDolGlobalInt('DOLIOPI_SATISFACTION_SURVEY_REMINDER_DELAY') ?: 7) . '"></td></tr>';
 
 print '<tr class="oddeven"><td>';
 print $form->textwithpicto($langs->trans('SurveyReminderMax'), $langs->transnoentities('SurveyReminderMaxHelp'));
 print '</td>';
-print '<td><input type="number" min="0" class="width75" name="survey_reminder_max" value="' . (isset($conf->global->DOLIMEET_SATISFACTION_SURVEY_REMINDER_MAX) ? getDolGlobalInt('DOLIMEET_SATISFACTION_SURVEY_REMINDER_MAX') : 3) . '"></td></tr>';
+print '<td><input type="number" min="0" class="width75" name="survey_reminder_max" value="' . (isset($conf->global->DOLIOPI_SATISFACTION_SURVEY_REMINDER_MAX) ? getDolGlobalInt('DOLIOPI_SATISFACTION_SURVEY_REMINDER_MAX') : 3) . '"></td></tr>';
 
 print '</table>';
 print '<div class="tabsAction"><input type="submit" class="butAction" name="save" value="' . $langs->trans('Save') . '"></div>';
